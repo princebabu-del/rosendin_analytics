@@ -46,6 +46,11 @@
           <button class="btn" type="button" id="exec-summary" data-v3-only><span data-icon="eye"></span>View Executive Summary</button>
         </div>
         <div class="page-toolbar__right">
+          <button class="btn btn--icon has-tip" type="button" id="edit-layout" aria-pressed="false" aria-label="Edit layout" aria-describedby="edit-layout-tip"><span data-icon="edit"></span><span class="etip" id="edit-layout-tip" role="tooltip">Edit layout<img src="assets/icons/employee/tooltip-arrow.svg" alt="" width="16" height="8.51471" /></span></button>
+          <div class="layout-actions" id="layout-actions" hidden>
+            <button class="btn" type="button" id="layout-reset">Cancel</button>
+            <button class="btn btn--primary" type="button" id="layout-done">Save Layout</button>
+          </div>
           <div class="select-wrap" data-insights-only>
             <select id="trade-filter" class="select" aria-label="Filter by trade"></select>
             <img class="chev" src="assets/icons/chevron-down.svg" alt="" />
@@ -69,7 +74,7 @@
         </div>
       </section>
 
-      <!-- ===================== Compliance & Insights view -->
+<!-- ===================== Compliance & Insights view -->
       <div class="dash-view" id="view-compliance">
       <!-- 1 · Compliance overview (assigned credentials) -->
       <section class="grid-4" id="compliance-kpis" aria-label="Compliance overview"></section>
@@ -134,7 +139,7 @@
       <div class="dash-view__main">
       <!-- 4 · Summary by category (what workers add themselves) -->
       <!-- V2 · six metric cards in one row (2 of 12 columns each); Expiring Soon / Expired filter Employee Profiles -->
-      <section class="kpi-row" id="kpis-v2" aria-label="BuilderFax Insights overview" data-v2-only></section>
+      <section class="kpi-row" id="kpis-v2" aria-label="BuilderFax Insights overview" data-layout-min="632" data-v2-only></section>
       <div class="summary-sections" data-v3-only>
         <section class="card summary-section" aria-labelledby="sum-profile-title">
           <h2 class="section-title" id="sum-profile-title">Profile</h2>

@@ -12,6 +12,7 @@ import { initReportPanel } from './modules/reportPanel.js';
 import { initAskBubble } from './modules/askBubble.js';
 import { $, $$ } from './modules/utils.js';
 import { enhanceSelect } from './modules/dropdown.js';
+import { initLayoutEditor } from './modules/layoutEditor.js';
 
 const NCCER_COLOR = 'var(--chart-teal)';
 const OTHER_COLOR = 'var(--chart-blue)';
@@ -1571,6 +1572,7 @@ function init() {
   initAskBubble({ onAsk: (q) => panel.ask(q) });
   $('#exec-summary').addEventListener('click', () => goTo('#/summary'));
   initExport();
+  initLayoutEditor({ root: $('#dashboard-view'), button: $('#edit-layout'), bar: $('#layout-actions'), doneBtn: $('#layout-done'), resetBtn: $('#layout-reset') });
 
   initReportView();
   render();

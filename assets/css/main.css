@@ -1400,8 +1400,8 @@ html:not([data-version="v3"]) .welcome__label { display: none; }
 
 /* V2 · chart cards (Top Credential Issuers, Top Personal Credentials, Work Experience): wider body padding */
 html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body { padding-inline: 40px; }
-html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-block: 40px; } /* Work Experience by Years */
-@media (max-width: 720px) { html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body { padding-inline: 16px; } }
+html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-block: 40px; padding-inline: 32px; } /* Work Experience by Years */
+@media (max-width: 720px) { html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body, html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 16px; } }
 
 /* V2 · bar charts: no gray track behind the bars */
 html:not([data-version="v3"]) .bar__track { background: transparent; }
@@ -1613,11 +1613,54 @@ html .grid-3.grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { 
 /* Chart cards (Insights): 24px left/right body padding */
 html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body,
 html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 24px; }
-@media (max-width: 720px) { html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body { padding-inline: 16px; } }
-html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 40px; } /* Work Experience by Years: 40px side padding */
+@media (max-width: 720px) { html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body, html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 16px; } }
+html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 32px; } /* Work Experience by Years: 32px side padding */
 
 /* Gray tertiary icon button (side-panel close) */
 .btn--tertiary-gray { border-color: transparent; box-shadow: none; background: transparent; color: var(--gray-500); }
 .btn--tertiary-gray:hover { background: var(--gray-100); color: var(--gray-700); }
 .list-dialog__close { flex: none; width: 36px; height: 36px; }
 .list-dialog__close img { display: block; }
+
+/* ==========================================================================
+   Edit layout: 12-column dashboard grid (reorder + resize sections)
+   ========================================================================== */
+.dash-view.layout-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.layout-grid .layout-item { grid-column: span var(--span, 12); min-width: 0; }
+.layout-grid .layout-flat { display: contents; }
+/* cards flattened out of their old 2/3-up rows: no shared subgrid, each card is a column */
+.layout-grid .layout-flat > .card { display: flex; flex-direction: column; grid-row: auto; grid-template-rows: none; }
+.layout-grid .layout-flat > .card > .card__body { flex: 1; }
+@media (max-width: 900px) { .layout-grid .layout-item { grid-column: 1 / -1; } }
+
+/* Editing: the toolbar shows only the title plus Reset / Save Layout */
+.layout-actions { display: flex; gap: 8px; }
+.layout-actions[hidden] { display: none; }
+.is-editing-layout .page-toolbar__right > :not(.layout-actions),
+.is-editing-layout #view-switch,
+.is-editing-layout #exec-summary { display: none !important; }
+#edit-layout[aria-pressed="true"] { background: var(--blue-50); border-color: var(--blue-600); color: var(--blue-600); }
+
+.is-editing-layout .layout-item { position: relative; cursor: grab; }
+.is-editing-layout .layout-item::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; cursor: inherit;
+  border: 2px dashed var(--blue-600);
+  background:
+    linear-gradient(var(--blue-600), var(--blue-600)) right 0 center / 6px 56px no-repeat,
+    linear-gradient(var(--blue-600), var(--blue-600)) left 0 center / 6px 56px no-repeat;
+}
+/* 12 column guides (16px gutters) drawn over the grid while editing */
+.is-editing-layout .layout-grid { position: relative; --col: calc((100% - 11 * 16px) / 12); }
+.is-editing-layout .layout-grid::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(21, 94, 239, .16) 39px, rgba(21, 94, 239, .16) 40px),
+    repeating-linear-gradient(to right, rgba(21, 94, 239, .10) 0, rgba(21, 94, 239, .10) var(--col), transparent var(--col), transparent calc(var(--col) + 16px));
+}
+.is-editing-layout .layout-item.is-dragging { opacity: .55; }
+.is-editing-layout .layout-item.is-dragging::after, .is-editing-layout .layout-item.is-resizing::after { border-style: solid; background-color: rgba(21, 94, 239, .06); }
+
+/* Bento: explicit rows of 4px; a section's height is its row span (the 16px gap is the section's bottom margin) */
+.dash-view.layout-bento { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
+.layout-bento .layout-item { margin-bottom: 16px; }
+.is-editing-layout .layout-grid { padding-bottom: 160px; } /* room to drop sections lower */
