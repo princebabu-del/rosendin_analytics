@@ -1382,6 +1382,7 @@ html:not([data-version="v3"]) .bar__fill--blue { background: var(--chart-v2-blue
 
 /* V2 toolbar: Generate Report comes after Export as PDF */
 html:not([data-version="v3"]) .page-toolbar__right #ask-wrap { order: 1; }
+.page-toolbar__right #edit-layout, .page-toolbar__right .layout-actions { order: 2; } /* Edit button sits after Generate Report */
 
 /* Employee Profiles: Employee Name pinned to the left while the table scrolls sideways.
    The right stroke is an inset shadow (collapsed borders don't travel with sticky cells). */
