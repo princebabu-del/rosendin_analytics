@@ -1635,7 +1635,7 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
 @media (max-width: 900px) { .layout-grid .layout-item { grid-column: 1 / -1; } }
 
 /* Editing: the toolbar shows only the title plus Reset / Save Layout */
-.layout-actions { display: flex; gap: 8px; }
+.layout-actions { display: flex; gap: 12px; }
 .layout-actions[hidden] { display: none; }
 .is-editing-layout .page-toolbar__right > :not(.layout-actions),
 .is-editing-layout #view-switch,
