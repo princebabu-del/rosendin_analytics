@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Compliance &amp; Insights for company-assigned credential compliance plus what Rosendin workers add to their own profiles, with AI report generation." />
+  <title>Compliance &amp; Insights · Credential Management</title>
+
+  <link rel="icon" href="assets/icons/logomark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/reset.css" />
+  <link rel="stylesheet" href="assets/css/variables.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <!-- Prototype version (V1 / V2 / V3) before first paint, so v3-only sections never flash in v1/v2 -->
+  <script>
+    (function () {
+      var ok = ['v1', 'v2', 'v3'];
+      var v = new URLSearchParams(location.search).get('version');
+      if (ok.indexOf(v) < 0) { try { v = localStorage.getItem('bf-prototype-version-3'); } catch (e) { v = null; } }
+      if (ok.indexOf(v) < 0) v = 'v1';
+      document.documentElement.dataset.version = v;
+      if (v !== 'v3') document.title = 'BuilderFax Insights · Credential Management';
+    })();
+  </script>
+</head>
+<body>
+  <header id="global-nav" class="global-nav"></header>
+  <div id="sub-header" class="sub-header"></div>
+
+  <main class="page" id="app">
+    <!-- ============================================================ DASHBOARD -->
+    <div class="view" id="dashboard-view">
+      <!-- Toolbar: one place for scope, reports and export -->
+      <section class="page-toolbar" aria-label="Dashboard actions">
+        <div class="page-toolbar__left">
+          <div class="page-toolbar__heading" data-v2-only>
+            <h2 class="page-toolbar__title">BuilderFax Insights</h2>
+            <p class="page-toolbar__desc">What Rosendin employees add to their own BuilderFax profiles like personal credentials and work experience.</p>
+          </div>
+          <div class="segmented segmented--tabs" role="group" aria-label="Dashboard view" id="view-switch" data-v3-only>
+            <button class="btn" type="button" data-view="compliance" aria-pressed="true">Compliance</button>
+            <button class="btn has-tip" type="button" data-view="profile" aria-pressed="false" aria-describedby="insights-tip">BuilderFax Insights<span class="etip etip--below" id="insights-tip" role="tooltip">What Rosendin workers add themselves - personal credentials and work experience.<img src="assets/icons/employee/tooltip-arrow.svg" alt="" width="16" height="8.51471" /></span></button>
+          </div>
+          <button class="btn" type="button" id="exec-summary" data-v3-only><span data-icon="eye"></span>View Executive Summary</button>
+        </div>
+        <div class="page-toolbar__right">
+          <div class="select-wrap" data-insights-only>
+            <select id="trade-filter" class="select" aria-label="Filter by trade"></select>
+            <img class="chev" src="assets/icons/chevron-down.svg" alt="" />
+          </div>
+          <div class="ask-wrap" id="ask-wrap" data-insights-only>
+            <!-- Rotating report suggestion; click to ask it in the Generate Report panel -->
+            <button class="ask-bubble" type="button" id="ask-bubble" hidden><span class="ask-bubble__text" aria-hidden="true"><span class="ask-bubble__sizer" id="ask-bubble-sizer"></span><span class="ask-bubble__typed" id="ask-bubble-text"></span></span></button>
+            <button class="btn btn--ai btn--dot" type="button" id="open-ask"><span data-icon="sparkle"></span>Generate Report<span class="btn__dot" id="pending-dot" aria-hidden="true" hidden></span></button>
+          </div>
+          <!-- Compliance: PDF is the only export, so a single button (no menu) -->
+          <button class="btn" type="button" id="export-pdf-btn" data-compliance-only><span data-icon="download"></span>Export as PDF</button>
+          <!-- V2: PDF is the only export -->
+          <button class="btn" type="button" id="export-pdf-v2" data-v2-only><span data-icon="download"></span>Export as PDF</button>
+          <div class="popover-wrap" data-insights-only data-v3-only>
+            <button class="btn" type="button" id="export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu"><span data-icon="download"></span>Export<span data-icon="chevronDown" data-size="sm"></span></button>
+            <div class="menu menu--anchored" id="export-menu" role="menu" hidden>
+              <button class="menu__item" type="button" role="menuitem" data-export="pdf">Export as PDF</button>
+              <button class="menu__item" type="button" role="menuitem" data-export="excel">Export as Excel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Compliance & Insights view -->
+      <div class="dash-view" id="view-compliance">
+      <!-- 1 · Compliance overview (assigned credentials) -->
+      <section class="grid-4" id="compliance-kpis" aria-label="Compliance overview"></section>
+
+      <div class="grid-2 grid-2--cards">
+        <section class="card" aria-labelledby="health-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="health-title">Credential Health</h3>
+              <p class="card__desc">Get a clear view of credential status across your workforce, helping identify compliance risks and training needs.</p>
+            </div>
+          </div>
+          <div class="card__body"><div class="donut-block" id="health-chart"></div></div>
+        </section>
+
+        <section class="card" aria-labelledby="exp-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="exp-title">Upcoming Expirations</h3>
+              <p class="card__desc">Forward-looking visibility into upcoming credential expirations.</p>
+            </div>
+          </div>
+          <div class="card__body" id="exp-chart"></div>
+        </section>
+      </div>
+
+      <!-- 2 · Compliance score by project / trade -->
+      <section class="card" aria-labelledby="score-title">
+        <div class="card__header card__header--inline">
+          <h3 class="card__title" id="score-title">Compliance Score by</h3>
+          <div class="segmented" role="group" aria-label="Group compliance score by" id="score-by">
+            <button class="btn" type="button" data-by="project" aria-pressed="true">Project</button>
+            <button class="btn" type="button" data-by="trade" aria-pressed="false">Trade</button>
+          </div>
+        </div>
+        <div class="table-scroll" style="border-top:0">
+          <table class="table" id="score-table">
+            <colgroup><col /><col style="width:320px" /><col style="width:200px" /><col style="width:200px" /><col style="width:224px" /></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" id="score-name-col">Project Name</th>
+                <th scope="col">
+                  <span class="tip" tabindex="0">Compliance Score <span data-icon="info" data-size="sm"></span>
+                    <span class="tip__content" role="tooltip">Compliance score is the average credential score of all active employees assigned to the project.</span>
+                  </span>
+                </th>
+                <th scope="col">Status</th>
+                <th scope="col">Employees</th>
+                <th scope="col">Credentials Expiring</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="score-pagination"></div>
+      </section>
+
+      </div>
+
+      <!-- ===================== BuilderFax Insights view -->
+      <div class="dash-view" id="view-profile" hidden>
+      <!-- 4 · Summary by category (what workers add themselves) -->
+      <!-- V2 · six metric cards in one row (2 of 12 columns each); Expiring Soon / Expired filter Employee Profiles -->
+      <section class="kpi-row" id="kpis-v2" aria-label="BuilderFax Insights overview" data-v2-only></section>
+      <div class="summary-sections" data-v3-only>
+        <section class="card summary-section" aria-labelledby="sum-profile-title">
+          <h2 class="section-title" id="sum-profile-title">Profile</h2>
+          <div class="grid-3" id="kpis-profile"></div>
+        </section>
+        <section class="card summary-section" aria-labelledby="sum-creds-title">
+          <h2 class="section-title" id="sum-creds-title">Personal Credentials</h2>
+          <div class="grid-3" id="kpis-creds"></div>
+        </section>
+        <section class="card summary-section" aria-labelledby="sum-exp-title">
+          <h2 class="section-title" id="sum-exp-title">Work Experience</h2>
+          <div class="grid-3" id="kpis-exp"></div>
+        </section>
+      </div>
+
+      <!-- Personal credentials: breakdown charts -->
+      <section class="grid-3 grid--aligned pc-breakdown" aria-label="Personal credentials breakdown">
+        <section class="card card--fill" aria-labelledby="pc-donut-title" data-v3-only>
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="pc-donut-title">NCCER Badges vs Other Issuers</h3>
+              <p class="card__desc">Personal credentials split by who issued them.</p>
+            </div>
+          </div>
+          <div class="card__body"><div class="donut-block" id="pc-donut"></div></div>
+        </section>
+        <section class="card card--fill" aria-labelledby="pc-issuers-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="pc-issuers-title"><span data-v3-only>Top Issuers</span><span data-v2-only>Top Credential Issuers</span></h3>
+              <p class="card__desc">Organizations that issued the most personal credentials.</p>
+            </div>
+            <button class="btn btn--tertiary" type="button" id="view-all-issuers" data-view-all="issuers" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Issuers" data-v2-only hidden>View All</button>
+          </div>
+          <div class="card__body"><div id="pc-issuers"></div></div>
+        </section>
+        <section class="card card--fill" aria-labelledby="pc-types-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="pc-types-title">Top Personal Credentials</h3>
+              <p class="card__desc">Credentials workers add to their profiles most often.</p>
+            </div>
+            <button class="btn btn--tertiary" type="button" id="view-all-credentials" data-view-all="credentials" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Credentials" data-v2-only hidden>View All</button>
+          </div>
+          <div class="card__body"><div id="pc-types"></div></div>
+        </section>
+      </section>
+
+      <!-- Work experience -->
+      <section class="grid-3 grid--aligned" aria-label="Work experience">
+        <section class="card card--fill" aria-labelledby="we-depth-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="we-depth-title">Work Experience by Years</h3>
+              <p class="card__desc">Workers grouped by total years of experience in their trade.</p>
+            </div>
+          </div>
+          <div class="card__body"><div id="we-depth"></div></div>
+        </section>
+        <section class="card card--fill" aria-labelledby="we-employers-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="we-employers-title"><span data-v3-only>Work Experience by Past Employer</span><span data-v2-only>Top Past Employers</span></h3>
+              <p class="card__desc">Employers workers most often list in their work history.</p>
+            </div>
+            <button class="btn btn--tertiary" type="button" id="view-all-employers" data-view-all="employers" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Employers" data-v2-only hidden>View All</button>
+          </div>
+          <div class="card__body"><div id="we-employers"></div></div>
+        </section>
+        <section class="card card--fill" aria-labelledby="we-expertise-title">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title" id="we-expertise-title">Work Experience by Expertise</h3>
+              <p class="card__desc">Workers grouped by the expertise they list in their work history.</p>
+            </div>
+          </div>
+          <div class="card__body"><div id="we-expertise"></div></div>
+        </section>
+      </section>
+
+      <!-- Personal credentials: full table -->
+      <section class="card pc-card" aria-labelledby="pc-title" data-v3-only>
+          <div class="card__header card__header--flush card__header--controls">
+            <div>
+              <h3 class="card__title" id="pc-title">All Personal Credentials</h3>
+              <p class="card__desc">Every credential workers have added to their own profiles.</p>
+            </div>
+          <div class="toolbar toolbar--end">
+            <label class="input-wrap">
+              <span class="sr-only">Search credentials</span>
+              <span data-icon="search"></span>
+              <input class="input input--md" id="pc-search" type="search" placeholder="Search credentials, employees..." title="Search credential name, type, employee, trade or issuing authority" />
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Filter by issuer</span>
+              <select class="select" id="pc-issuer">
+                <option value="all" selected>All Issuers</option>
+                <option value="nccer">NCCER badges</option>
+                <option value="other">Other issuers</option>
+              </select>
+              <img class="chev" src="assets/icons/chevron-down.svg" alt="" />
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Filter by type</span>
+              <select class="select" id="pc-category"></select>
+              <img class="chev" src="assets/icons/chevron-down.svg" alt="" />
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Filter by status</span>
+              <select class="select" id="pc-status">
+                <option value="all" selected>All Statuses</option>
+                <option value="verified">Verified</option>
+                <option value="valid">Valid</option>
+                <option value="expiring">Expiring</option>
+                <option value="expired">Expired</option>
+              </select>
+              <img class="chev" src="assets/icons/chevron-down.svg" alt="" />
+            </label>
+          </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table" id="pc-table">
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" data-sort="name">Credential Name</button></th>
+                  <th scope="col"><button type="button" data-sort="worker">Employee</button></th>
+                  <th scope="col"><button type="button" data-sort="category">Type</button></th>
+                  <th scope="col">Trade</th>
+                  <th scope="col"><button type="button" data-sort="issuer">Issuing Authority</button></th>
+                  <th scope="col"><button type="button" data-sort="added">Added On</button></th>
+                  <th scope="col"><button type="button" data-sort="status">Status</button></th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pc-pagination"></div>
+      </section>
+
+      <!-- V2 · Employee profiles: one row per worker sharing a BuilderFax profile -->
+      <section class="card pf-card" aria-labelledby="pf-title" data-v2-only>
+        <div class="card__header card__header--flush card__header--controls">
+          <div>
+            <h3 class="card__title" id="pf-title">All Employees</h3>
+            <p class="card__desc">Every employee who shares a BuilderFax profile with Rosendin.</p>
+          </div>
+          <div class="toolbar toolbar--end">
+            <label class="input-wrap">
+              <span class="sr-only">Search employees</span>
+              <span data-icon="search"></span>
+              <input class="input input--md" id="pf-search" type="search" placeholder="Search employees" />
+            </label>
+            <button class="btn" type="button" id="pf-filters-btn" aria-haspopup="dialog" aria-controls="pf-filters">
+              <span data-icon="filter"></span>Filters<span class="badge badge--blue num" id="pf-filter-count" hidden></span>
+            </button>
+            <button class="btn" type="button" id="pf-export"><span data-icon="download"></span>Export</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="table" id="pf-table">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" data-sort="name">Employee Name</button></th>
+                <th scope="col" class="pf-w-lg"><button type="button" data-sort="trade">Trade</button></th>
+                <th scope="col" class="pf-num pf-w-lg"><button type="button" data-sort="creds">Total Credentials</button></th>
+                <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="verified">Verified</button></th>
+                <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="valid">Valid</button></th>
+                <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="expiring">Expiring</button></th>
+                <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="expired">Expired</button></th>
+                <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="incomplete">Incomplete</button></th>
+                <th scope="col" class="pf-num pf-w-lg"><button type="button" data-sort="years">Total Work Experience</button></th>
+                <th scope="col" class="pf-w-lg"><button type="button" data-sort="created">Joined On</button></th>
+                <th scope="col" class="pf-w-lg"><button type="button" data-sort="activity">Last Activity On</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pf-pagination"></div>
+      </section>
+
+      </div>
+    </div>
+
+    <!-- ======================================================= REPORT PREVIEW -->
+    <div class="view" id="report-view" hidden></div>
+  </main>
+
+  <!-- Generate Report: chat + history side panel -->
+  <aside class="drawer" id="report-panel" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 class="drawer__title" id="drawer-title"><span class="drawer__spark" data-icon="sparkle"></span>Generate Report</h2>
+      <div class="drawer__head-actions">
+        <button class="btn btn--ghost btn--icon drawer__close" type="button" data-close-panel aria-label="Close panel"><span data-icon="x"></span></button>
+      </div>
+    </div>
+    <div class="drawer__tabs" role="tablist" aria-label="Report panel">
+      <button class="tab" role="tab" type="button" id="panel-tab-chat" data-panel-tab="chat" aria-selected="true" aria-controls="drawer-body">New Report</button>
+      <button class="tab" role="tab" type="button" id="panel-tab-history" data-panel-tab="history" aria-selected="false" aria-controls="drawer-body" tabindex="-1">
+        History <span class="badge badge--warning num" id="history-count" hidden></span>
+      </button>
+    </div>
+    <div class="drawer__body" id="drawer-body" role="tabpanel"></div>
+    <form class="composer" id="composer">
+      <div class="composer__box">
+        <label class="sr-only" for="composer-input">Describe the report you want</label>
+        <textarea id="composer-input" rows="1" placeholder="Describe the report you want…"></textarea>
+      </div>
+      <button class="btn btn--primary btn--icon composer__send" type="submit" aria-label="Send"><span data-icon="arrowUp"></span></button>
+    </form>
+  </aside>
+
+  <!-- V2 · Employee Profiles filters: right-side drawer, one category per column (except Employee Name) -->
+  <dialog class="fdrawer" id="pf-filters" aria-labelledby="pf-filters-title">
+    <div class="fdrawer__head">
+      <h2 class="fdrawer__title" id="pf-filters-title">Filters</h2>
+      <button class="btn btn--ghost btn--icon" type="button" id="pf-filter-close" aria-label="Close filters"><span data-icon="x"></span></button>
+    </div>
+    <div class="fdrawer__body">
+      <div class="fdrawer__cats" role="tablist" aria-label="Filter by" id="pf-filter-cats"></div>
+      <div class="fdrawer__opts" role="tabpanel" id="pf-filter-opts"></div>
+    </div>
+    <div class="fdrawer__foot">
+      <button class="btn" type="button" id="pf-filter-reset">Reset</button>
+      <button class="btn btn--primary" type="button" id="pf-filter-apply">Apply</button>
+    </div>
+  </dialog>
+
+  <!-- V2 · Employee Details drawer, opened from an Employee Profiles row (Credentials tab, Personal active) -->
+  <dialog class="emp-drawer" id="emp-drawer" aria-labelledby="emp-drawer-name">
+    <div class="emp-drawer__head">
+      <span class="emp-drawer__avatar" id="emp-drawer-avatar" aria-hidden="true"></span>
+      <div class="emp-drawer__who">
+        <p class="emp-drawer__eyebrow">Employee Details</p>
+        <h2 class="emp-drawer__name" id="emp-drawer-name"></h2>
+      </div>
+      <div class="emp-drawer__actions">
+        <button class="btn emp-drawer__state" type="button" data-todo="Employee status"><span class="emp-drawer__dot" aria-hidden="true"></span>Enabled<span data-icon="chevronDown" data-size="sm"></span></button>
+        <a class="btn btn--icon" id="emp-drawer-home" href="pages/employee.html" aria-label="Open in Employee tab"><span data-icon="home"></span></a>
+        <button class="btn btn--ghost btn--icon" type="button" data-close-emp aria-label="Close"><span data-icon="x"></span></button>
+      </div>
+    </div>
+    <div class="emp-drawer__body">
+      <nav class="emp-drawer__tabs" aria-label="Employee sections">
+        <button type="button" data-todo="Employee Info">Employee Info</button>
+        <button type="button" aria-current="page">Credentials</button>
+        <button type="button" data-todo="Projects">Projects</button>
+        <button type="button" data-todo="Assignments">Assignments</button>
+        <button type="button" data-todo="Cost Codes">Cost Codes</button>
+      </nav>
+      <section class="emp-panel" aria-labelledby="emp-creds-title">
+        <h3 class="emp-panel__title" id="emp-creds-title">Credentials</h3>
+        <div class="emp-panel__body">
+          <div class="segmented segmented--tabs" role="group" aria-label="Credential source" id="emp-cred-tabs"></div>
+          <div class="emp-creds" id="emp-cred-list"></div>
+        </div>
+      </section>
+      <section class="emp-panel" aria-labelledby="emp-work-title">
+        <h3 class="emp-panel__title" id="emp-work-title">Work History</h3>
+        <div class="emp-panel__body" id="emp-work"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Export as Excel: choose scope -->
+  <!-- View Credential: read-only side sheet opened from All Personal Credentials rows -->
+  <dialog class="sheet" id="cred-view" aria-labelledby="cred-view-title">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="cred-view-title">View Credential</h2>
+      <button class="btn btn--ghost btn--icon sheet__close" type="button" data-close-sheet aria-label="Close"><span data-icon="x"></span></button>
+    </div>
+    <div class="sheet__body"><dl class="view-fields" id="cred-view-fields"></dl></div>
+  </dialog>
+
+  <dialog class="modal modal--sm" id="export-dialog" aria-labelledby="export-dialog-title">
+    <form method="dialog" id="export-form">
+      <div class="modal__header">
+        <div>
+          <h2 class="card__title" id="export-dialog-title">Export as Excel</h2>
+          <p class="card__desc">Choose what to include in the Excel file.</p>
+        </div>
+        <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
+      </div>
+      <fieldset class="export-options">
+        <legend class="sr-only">Export scope</legend>
+        <label class="export-option">
+          <input type="radio" name="scope" value="view" checked />
+          <span><strong>Entire view</strong><small>Every section on BuilderFax Insights, one sheet per section.</small></span>
+        </label>
+        <label class="export-option">
+          <input type="radio" name="scope" value="pc" />
+          <span><strong>Personal credentials only</strong><small>The personal credentials table with the current search and filter.</small></span>
+        </label>
+      </fieldset>
+      <div class="modal__footer">
+        <button class="btn" type="submit" value="cancel">Cancel</button>
+        <button class="btn btn--primary" type="submit" value="export">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- V2 · View All Issuers / Employers (Figma 7746:7158) -->
+  <dialog class="list-dialog" id="list-dialog" aria-labelledby="list-dialog-title" aria-describedby="list-dialog-desc">
+    <div class="list-dialog__header">
+      <h2 class="list-dialog__title" id="list-dialog-title"></h2>
+      <p class="list-dialog__desc" id="list-dialog-desc"></p>
+    </div>
+    <div class="list-dialog__content">
+      <ul class="list-dialog__list" id="list-dialog-list"></ul>
+      <div class="list-dialog__table-wrap" id="list-dialog-table" hidden></div>
+    </div>
+    <button class="list-dialog__close" type="button" data-close-list aria-label="Close"><img src="assets/icons/dialog/x-close.svg" width="24" height="24" alt="" /></button>
+  </dialog>
+
+  <!-- V2 · Export as PDF options -->
+  <dialog class="modal modal--sm" id="pdf-dialog" aria-labelledby="pdf-dialog-title">
+    <form method="dialog" id="pdf-form">
+      <div class="modal__header">
+        <div>
+          <h2 class="card__title" id="pdf-dialog-title">Export as PDF</h2>
+          <p class="card__desc">Choose what to include in the PDF.</p>
+        </div>
+        <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
+      </div>
+      <fieldset class="export-options">
+        <legend class="sr-only">Sections to include</legend>
+        <label class="export-option">
+          <input type="checkbox" name="metrics" checked />
+          <span><strong>Include metrics</strong><small>The six summary cards at the top of the page.</small></span>
+        </label>
+        <label class="export-option">
+          <input type="checkbox" name="credentials" checked />
+          <span><strong>Include credentials</strong><small>Top Personal Credentials and Top Credential Issuers.</small></span>
+        </label>
+        <label class="export-option">
+          <input type="checkbox" name="experience" checked />
+          <span><strong>Include work experience</strong><small>Work Experience by Years and by Past Employer.</small></span>
+        </label>
+      </fieldset>
+      <div class="modal__footer">
+        <button class="btn" type="submit" value="cancel">Cancel</button>
+        <button class="btn btn--primary" type="submit" value="export" id="pdf-export-go">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- V2 · Employee Profiles export options -->
+  <dialog class="modal modal--sm" id="pf-export-dialog" aria-labelledby="pf-export-title">
+    <form method="dialog" id="pf-export-form">
+      <div class="modal__header">
+        <div>
+          <h2 class="card__title" id="pf-export-title"><span data-v1-only>Export to Excel</span><span data-v2-only data-hide-v1>Export All Employees</span></h2>
+          <p class="card__desc" data-hide-v1>Choose which employees to include in the Excel file.</p>
+        </div>
+        <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
+      </div>
+      <fieldset class="export-options">
+        <legend class="sr-only">Employees to include</legend>
+        <label class="export-option">
+          <input type="radio" name="scope" value="all" checked />
+          <span><strong>All</strong><small>Every employee in the table, with your current search and filters applied.</small></span>
+        </label>
+        <label class="export-option">
+          <input type="radio" name="scope" value="attention" />
+          <span><strong>Only expiring and expired</strong><small>Employees with at least one credential expiring in the next 90 days or already expired.</small></span>
+        </label>
+      </fieldset>
+      <div class="modal__footer">
+        <button class="btn" type="submit" value="cancel">Cancel</button>
+        <button class="btn btn--primary" type="submit" value="export">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "id": 1, "name": "Sample A", "value": 120 },
+    { "id": 2, "name": "Sample B", "value": 85 },
+    { "id": 3, "name": "Sample C", "value": 240 }
+  ]
+}

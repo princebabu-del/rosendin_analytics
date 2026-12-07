@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Employee list with per-employee credential status and compliance status." />
+  <title>Employee · Credential Management</title>
+
+  <link rel="icon" href="../assets/icons/logomark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../assets/css/reset.css" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+  <header id="global-nav" class="global-nav"></header>
+  <div id="sub-header" class="sub-header"></div>
+
+  <main class="page" id="app">
+    <section class="card emp-card" aria-label="Employees">
+      <!-- Search + Columns / Filters (Figma "Search" row) -->
+      <div class="emp-toolbar">
+        <label class="emp-search">
+          <span class="sr-only">Search employees</span>
+          <img src="../assets/icons/employee/search-md.svg" alt="" width="20" height="20" />
+          <input id="emp-search" type="search" placeholder="Search employees" autocomplete="off" />
+        </label>
+
+        <div class="emp-toolbar__right">
+          <span class="emp-selection" id="emp-selection" hidden>
+            <span class="num" id="emp-selection-count"></span>
+            <button class="btn btn--lg btn--primary" type="button" id="emp-remind">Send reminder</button>
+          </span>
+
+          <div class="popover-wrap">
+            <button class="btn btn--lg" type="button" id="emp-columns-btn" aria-expanded="false" aria-controls="emp-columns">
+              <img src="../assets/icons/employee/columns-02.svg" alt="" width="20" height="20" />Columns
+            </button>
+            <div class="popover" id="emp-columns" role="group" aria-label="Visible columns" hidden></div>
+          </div>
+
+          <div class="popover-wrap">
+            <button class="btn btn--lg" type="button" id="emp-filters-btn" aria-expanded="false" aria-controls="emp-filters">
+              <img src="../assets/icons/employee/filter-funnel-02.svg" alt="" width="20" height="20" />Filters
+              <span class="pill num" id="emp-filter-count" hidden></span>
+            </button>
+            <div class="popover popover--filters" id="emp-filters" role="group" aria-label="Filters" hidden>
+              <fieldset class="popover__field">
+                <legend class="popover__label">Compliance status</legend>
+                <div class="popover__checks" id="emp-filter-status"></div>
+              </fieldset>
+              <label class="popover__field">
+                <span class="popover__label">Project</span>
+                <span class="select-wrap select-wrap--block">
+                  <select class="select select--sm" id="emp-filter-project"></select>
+                  <img class="chev" src="../assets/icons/chevron-down.svg" alt="" />
+                </span>
+              </label>
+              <label class="popover__field">
+                <span class="popover__label">Trade</span>
+                <span class="select-wrap select-wrap--block">
+                  <select class="select select--sm" id="emp-filter-trade"></select>
+                  <img class="chev" src="../assets/icons/chevron-down.svg" alt="" />
+                </span>
+              </label>
+              <div class="popover__foot">
+                <button class="link-action" type="button" id="emp-filter-clear">Clear filters</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="emp-chips" id="emp-chips" hidden></div>
+
+      <div class="table-scroll" style="border-top:0">
+        <table class="table emp-table" id="emp-table">
+          <colgroup></colgroup>
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="emp-pagination"></div>
+    </section>
+  </main>
+
+  <!-- Row "⋮" menu (one shared instance, positioned next to the clicked button) -->
+  <div class="menu" id="emp-menu" role="menu" hidden>
+    <button class="menu__item" type="button" role="menuitem" data-action="profile">View profile</button>
+    <button class="menu__item" type="button" role="menuitem" data-action="credentials">View credentials</button>
+    <button class="menu__item" type="button" role="menuitem" data-action="remind">Send reminder</button>
+  </div>
+
+  <script type="module" src="../assets/js/employee.js"></script>
+</body>
+</html>
