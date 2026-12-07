@@ -490,6 +490,8 @@ const PF_STATUSES = [
   { key: 'expired', label: 'Expired', tone: 'error', icon: 'x' },
   { key: 'incomplete', label: 'Incomplete', tone: 'gray', icon: 'hourglass' },
 ];
+/** Statuses shown as columns in All Employees (Verified and Valid are intentionally not shown). */
+const PF_TABLE_STATUSES = PF_STATUSES.filter((s) => s.key !== 'verified' && s.key !== 'valid');
 const PF_STATUS = Object.fromEntries(PF_STATUSES.map((s) => [s.key, s]));
 function personalStatus(c, pendingIds) {
   if (c.status.key === 'expired') return 'expired';
@@ -611,7 +613,7 @@ const expText = (y, m = 0) => {
   return parts.join(' ');
 };
 const initialsOf = (name) => String(name).split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-const PF_COLS = isV1 ? 12 : 11; // V1 splits Employee Name into First Name + Last Name
+const PF_COLS = isV1 ? 10 : 9; // V1 splits Employee Name into First Name + Last Name
 const countCell = (n, cls = 'pf-col-sm pf-num') => `<td class="num ${cls}${n ? '' : ' pf-zero'}">${n ? fmt(n) : '–'}</td>`; // empty → –
 
 function renderProfileTable() {
@@ -636,7 +638,7 @@ function renderProfileTable() {
       <td class="nowrap"><span class="person"><span class="avatar-initials" aria-hidden="true">${esc(initialsOf(r.name))}</span><span class="pf-name">${esc(r.name)}</span></span></td>`}
       <td class="nowrap">${esc(r.trade)}</td>
       ${countCell(r.creds, 'pf-num')}
-      ${PF_STATUSES.map((s) => countCell(r[s.key])).join('')}
+      ${PF_TABLE_STATUSES.map((s) => countCell(r[s.key])).join('')}
       <td class="nowrap num pf-num${r.years || r.months ? '' : ' pf-zero'}">${expText(r.years, r.months)}</td>
       <td class="nowrap num">${formatDate(r.created)}</td>
       <td class="nowrap num">${formatDate(r.activity)}</td>
@@ -881,8 +883,8 @@ function exportProfiles(scope = 'all') {
   const rows = filteredProfiles().filter((r) => scope !== 'attention' || r.expiring > 0 || r.expired > 0);
   downloadExcel(`rosendin-all-employees-${state.trade === 'all' ? 'all-trades' : state.trade}.xls`, [{
     name: 'All employees',
-    header: [...(isV1 ? ['First Name', 'Last Name'] : ['Employee Name']), 'Trade', 'Total Credentials', ...PF_STATUSES.map((s) => s.label), 'Total Work Experience', 'Joined On', 'Last Activity On'],
-    rows: rows.map((r) => [...(isV1 ? [r.first, r.last] : [r.name]), r.trade, r.creds, ...PF_STATUSES.map((s) => r[s.key]),
+    header: [...(isV1 ? ['First Name', 'Last Name'] : ['Employee Name']), 'Trade', 'Total Credentials', ...PF_TABLE_STATUSES.map((s) => s.label), 'Total Work Experience', 'Joined On', 'Last Activity On'],
+    rows: rows.map((r) => [...(isV1 ? [r.first, r.last] : [r.name]), r.trade, r.creds, ...PF_TABLE_STATUSES.map((s) => r[s.key]),
       r.years || r.months ? expText(r.years, r.months) : '', formatDate(r.created), formatDate(r.activity)]),
   }]);
   toast(`Exported ${fmt(rows.length)} employee profile${rows.length === 1 ? '' : 's'}${scope === 'attention' ? ' with expiring or expired credentials' : ''}.`);
