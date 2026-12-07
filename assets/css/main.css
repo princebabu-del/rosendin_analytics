@@ -264,8 +264,8 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 .donut path:hover { opacity: 1; }
 
 .legend { display: flex; flex-direction: column; gap: 12px; min-width: 240px; flex: 1; }
-.legend__row { display: grid; grid-template-columns: 16px 1fr auto auto; align-items: center; gap: 8px 12px; }
-.legend__swatch { width: 16px; height: 16px; border-radius: 4px; }
+.legend__row { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 8px 12px; }
+.legend__swatch { width: 12px; height: 12px; border-radius: 50%; }
 .legend__label { color: var(--gray-700); }
 .legend__pct { color: var(--gray-700); text-align: right; min-width: 40px; }
 .legend__count { color: var(--gray-700); text-align: right; min-width: 32px; font-weight: 600; }
@@ -1608,7 +1608,7 @@ html .grid-3.grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { 
 .grid-3.grid--aligned #we-depth .donut { width: 160px !important; height: 160px !important; }
 .grid-3.grid--aligned #we-depth .legend { flex: 1 1 0; min-width: 0; gap: 10px; }
 #we-depth .legend__pct { display: none; } /* Work Experience by Years: counts only */
-#we-depth .legend__row { grid-template-columns: 16px 1fr auto; } /* no empty column after the count */
+#we-depth .legend__row { grid-template-columns: 12px 1fr auto; } /* no empty column after the count */
 
 /* Chart cards (Insights): 24px left/right body padding */
 html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body,
