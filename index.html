@@ -131,6 +131,7 @@
 
       <!-- ===================== BuilderFax Insights view -->
       <div class="dash-view" id="view-profile" hidden>
+      <div class="dash-view__main">
       <!-- 4 · Summary by category (what workers add themselves) -->
       <!-- V2 · six metric cards in one row (2 of 12 columns each); Expiring Soon / Expired filter Employee Profiles -->
       <section class="kpi-row" id="kpis-v2" aria-label="BuilderFax Insights overview" data-v2-only></section>
@@ -166,7 +167,7 @@
               <h3 class="card__title" id="pc-issuers-title"><span data-v3-only>Top Issuers</span><span data-v2-only>Top Credential Issuers</span></h3>
               <p class="card__desc">Organizations that issued the most personal credentials.</p>
             </div>
-            <button class="btn btn--tertiary" type="button" id="view-all-issuers" data-view-all="issuers" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Issuers" data-v2-only hidden>View All</button>
+            <button class="btn btn--tertiary" type="button" id="view-all-issuers" data-view-all="issuers" aria-controls="list-dialog" aria-label="View All Issuers" data-v2-only hidden>View All</button>
           </div>
           <div class="card__body"><div id="pc-issuers"></div></div>
         </section>
@@ -176,7 +177,7 @@
               <h3 class="card__title" id="pc-types-title">Top Personal Credentials</h3>
               <p class="card__desc">Credentials workers add to their profiles most often.</p>
             </div>
-            <button class="btn btn--tertiary" type="button" id="view-all-credentials" data-view-all="credentials" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Credentials" data-v2-only hidden>View All</button>
+            <button class="btn btn--tertiary" type="button" id="view-all-credentials" data-view-all="credentials" aria-controls="list-dialog" aria-label="View All Credentials" data-v2-only hidden>View All</button>
           </div>
           <div class="card__body"><div id="pc-types"></div></div>
         </section>
@@ -199,7 +200,7 @@
               <h3 class="card__title" id="we-employers-title"><span data-v3-only>Work Experience by Past Employer</span><span data-v2-only>Top Past Employers</span></h3>
               <p class="card__desc">Employers workers most often list in their work history.</p>
             </div>
-            <button class="btn btn--tertiary" type="button" id="view-all-employers" data-view-all="employers" aria-haspopup="dialog" aria-controls="list-dialog" aria-label="View All Employers" data-v2-only hidden>View All</button>
+            <button class="btn btn--tertiary" type="button" id="view-all-employers" data-view-all="employers" aria-controls="list-dialog" aria-label="View All Employers" data-v2-only hidden>View All</button>
           </div>
           <div class="card__body"><div id="we-employers"></div></div>
         </section>
@@ -304,8 +305,8 @@
                 <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="expired">Expired</button></th>
                 <th scope="col" class="pf-col-sm pf-num"><button type="button" data-sort="incomplete">Incomplete</button></th>
                 <th scope="col" class="pf-num pf-w-lg"><button type="button" data-sort="years">Total Work Experience</button></th>
-                <th scope="col" class="pf-w-lg"><button type="button" data-sort="created">Joined On</button></th>
-                <th scope="col" class="pf-w-lg"><button type="button" data-sort="activity">Last Activity On</button></th>
+                <th scope="col" class="pf-w-md"><button type="button" data-sort="created">Joined On</button></th>
+                <th scope="col" class="pf-w-md"><button type="button" data-sort="activity">Last Activity On</button></th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -314,6 +315,18 @@
         <div class="pagination" id="pf-pagination"></div>
       </section>
 
+      </div>
+      <!-- V2 · View All side panel: full-height, right edge; only exists in the Insights view -->
+      <dialog class="list-dialog" id="list-dialog" aria-labelledby="list-dialog-title">
+    <div class="list-dialog__header">
+      <h2 class="list-dialog__title" id="list-dialog-title"></h2>
+      <button class="btn btn--tertiary-gray btn--icon list-dialog__close" type="button" data-close-list aria-label="Close"><img src="assets/icons/dialog/x-close.svg" width="20" height="20" alt="" /></button>
+    </div>
+    <div class="list-dialog__body">
+      <ul class="list-dialog__list" id="list-dialog-list"></ul>
+      <div class="list-dialog__table-wrap" id="list-dialog-table" hidden></div>
+    </div>
+  </dialog>
       </div>
     </div>
 
@@ -412,12 +425,11 @@
       <div class="modal__header">
         <div>
           <h2 class="card__title" id="export-dialog-title">Export as Excel</h2>
-          <p class="card__desc">Choose what to include in the Excel file.</p>
         </div>
         <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
       </div>
       <fieldset class="export-options">
-        <legend class="sr-only">Export scope</legend>
+        <legend class="export-options__desc">Choose what to include in the Excel file:</legend>
         <label class="export-option">
           <input type="radio" name="scope" value="view" checked />
           <span><strong>Entire view</strong><small>Every section on BuilderFax Insights, one sheet per section.</small></span>
@@ -435,17 +447,7 @@
   </dialog>
 
   <!-- V2 · View All Issuers / Employers (Figma 7746:7158) -->
-  <dialog class="list-dialog" id="list-dialog" aria-labelledby="list-dialog-title" aria-describedby="list-dialog-desc">
-    <div class="list-dialog__header">
-      <h2 class="list-dialog__title" id="list-dialog-title"></h2>
-      <p class="list-dialog__desc" id="list-dialog-desc"></p>
-    </div>
-    <div class="list-dialog__content">
-      <ul class="list-dialog__list" id="list-dialog-list"></ul>
-      <div class="list-dialog__table-wrap" id="list-dialog-table" hidden></div>
-    </div>
-    <button class="list-dialog__close" type="button" data-close-list aria-label="Close"><img src="assets/icons/dialog/x-close.svg" width="24" height="24" alt="" /></button>
-  </dialog>
+  
 
   <!-- V2 · Export as PDF options -->
   <dialog class="modal modal--sm" id="pdf-dialog" aria-labelledby="pdf-dialog-title">
@@ -453,12 +455,11 @@
       <div class="modal__header">
         <div>
           <h2 class="card__title" id="pdf-dialog-title">Export as PDF</h2>
-          <p class="card__desc">Choose what to include in the PDF.</p>
         </div>
         <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
       </div>
       <fieldset class="export-options">
-        <legend class="sr-only">Sections to include</legend>
+        <legend class="export-options__desc">Choose what to include in the PDF:</legend>
         <label class="export-option">
           <input type="checkbox" name="metrics" checked />
           <span><strong>Include metrics</strong><small>The six summary cards at the top of the page.</small></span>
@@ -485,12 +486,11 @@
       <div class="modal__header">
         <div>
           <h2 class="card__title" id="pf-export-title"><span data-v1-only>Export to Excel</span><span data-v2-only data-hide-v1>Export All Employees</span></h2>
-          <p class="card__desc" data-hide-v1>Choose which employees to include in the Excel file.</p>
         </div>
         <button class="btn btn--ghost btn--sm btn--icon" type="submit" value="cancel" aria-label="Close"><span data-icon="x" data-size="sm"></span></button>
       </div>
       <fieldset class="export-options">
-        <legend class="sr-only">Employees to include</legend>
+        <legend class="export-options__desc">Choose which employees to include in the Excel file:</legend>
         <label class="export-option">
           <input type="radio" name="scope" value="all" checked />
           <span><strong>All</strong><small>Every employee in the table, with your current search and filters applied.</small></span>

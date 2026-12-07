@@ -124,3 +124,10 @@ export function enhanceSelect(select) {
   build();
   return api;
 }
+
+/* Rows-per-page selects are re-rendered with every pagination update: enhance each new one as it appears
+   (its menu opens upward, see .per-page .dropdown__menu). */
+const enhancePerPage = (root) => root.querySelectorAll?.('select[id$="-per-page"]:not([data-enhanced])').forEach(enhanceSelect);
+new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && enhancePerPage(n))))
+  .observe(document.documentElement, { childList: true, subtree: true });
+enhancePerPage(document);

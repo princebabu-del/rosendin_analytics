@@ -36,8 +36,8 @@ const COMPLIANCE_OPTIONS = [
 
 const COLUMNS = [
   { id: 'check', width: 68 },
-  { id: 'first', label: 'First Name', locked: true },
-  { id: 'last', label: 'Last Name' },
+  { id: 'first', label: 'First Name', locked: true, width: 200 },
+  { id: 'last', label: 'Last Name', width: 200 },
   { id: 'empId', label: 'Employee ID', width: 160 },
   { id: 'project', label: 'Project', width: 280 },
   { id: 'creds', label: 'Credential Status', width: 360 },

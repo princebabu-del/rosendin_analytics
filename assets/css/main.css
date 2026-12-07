@@ -194,7 +194,7 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 /* ==========================================================================
    Layout
    ========================================================================== */
-.page { padding: 16px var(--page-gutter) 48px; display: flex; flex-direction: column; gap: 16px; }
+.page { padding: 32px var(--page-gutter); display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .page-head__title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .page-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.2; color: var(--color-text); }
@@ -652,8 +652,6 @@ body.panel-open .drawer { transform: none; visibility: visible; transition: tran
 .report-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
 @media (max-width: 720px) {
-  .page-toolbar, .page-toolbar__right { width: 100%; }
-  .page-toolbar__right .select-wrap, .page-toolbar__right .select { width: 100%; }
   .card-tabs { padding-inline: 16px; gap: 16px; }
   .colchart__plot { margin-left: 28px; }
   .colchart__x, .colchart__xlabel, .colchart__legend { margin-left: 52px; }
@@ -901,11 +899,13 @@ button.icon-action:hover { background: var(--gray-50); color: var(--gray-700); }
 
 .modal--sm { width: min(480px, calc(100vw - 32px)); }
 .export-options { border: 0; margin: 0; padding: 0 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+/* Dialog description, shown above the options */
+.export-options__desc { padding: 0; margin-bottom: 16px; font-size: 14px; font-weight: 400; line-height: 20px; color: #667085; }
 /* Plain radio/checkbox + text rows (no card) */
-.export-option { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
-.export-option input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--blue-600); flex: none; }
-.export-option strong { display: block; font-weight: 600; color: var(--color-text-strong); }
-.export-option small { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--color-text-muted); }
+.export-option { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.export-option input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue-600); flex: none; }
+.export-option strong { display: block; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-strong); }
+.export-option small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; line-height: 20px; color: #667085; }
 
 /* All Personal Credentials: header, table and footer stacked with no gap.
    Header 24px padding, table edge to edge, footer 16px 24px. */
@@ -930,24 +930,32 @@ button.icon-action:hover { background: var(--gray-50); color: var(--gray-700); }
    ========================================================================== */
 .dropdown__trigger { display: inline-flex; align-items: center; text-align: left; }
 .dropdown__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropdown__trigger[aria-expanded="true"] { border-color: var(--gray-300); box-shadow: var(--shadow-xs, 0 1px 2px rgba(16,24,40,0.05)), 0 0 0 4px var(--gray-100); }
 .dropdown__trigger[aria-expanded="true"] ~ .chev { transform: rotate(180deg); }
 .dropdown__menu {
   position: absolute; top: calc(100% + 4px); left: 0; z-index: 60;
-  min-width: 100%; max-height: 320px; overflow-y: auto;
-  margin: 0; padding: 8px 0; list-style: none;
+  width: 240px; min-width: 100%; max-height: 320px; overflow-y: auto;
+  margin: 0; padding: 4px; list-style: none;
   background: var(--color-white, #fff); border: 1px solid var(--gray-200); border-radius: 8px;
   box-shadow: 0 20px 24px -4px rgba(16, 24, 40, 0.08), 0 8px 8px -4px rgba(16, 24, 40, 0.03);
 }
 .dropdown__menu[hidden] { display: none; }
 .dropdown__menu:focus { outline: none; }
-.dropdown__item { padding: 2px 8px; cursor: pointer; }
+.dropdown__item { padding: 0; cursor: pointer; }
 .dropdown__item > span {
-  display: block; padding: 8px; border-radius: 8px; white-space: nowrap;
-  font-size: 14px; font-weight: 500; line-height: normal; color: #000;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 8px; white-space: nowrap;
+  font-size: 14px; font-weight: 500; line-height: 20px; color: var(--gray-700);
 }
 .dropdown__item.is-active > span { background: var(--gray-50); }
-.dropdown__item[aria-selected="true"] > span { background: var(--gray-100); }
+.dropdown__item[aria-selected="true"] > span { background: var(--blue-50); color: var(--blue-700); }
+.dropdown__item[aria-selected="true"] > span::after {
+  content: ""; flex: none; width: 20px; height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M16.667 5 7.5 14.167 3.333 10' stroke='%232970ff' stroke-width='1.67' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+}
 .page-toolbar__right .dropdown__menu { left: auto; right: 0; }
+/* Rows per page: compact trigger, menu opens upward (no room below the footer) */
+.per-page .dropdown__menu { top: auto; bottom: calc(100% + 4px); width: auto; min-width: 100%; }
+.per-page .dropdown__trigger { min-width: 72px; }
 
 /* Section heading with its controls on one row, vertically centered (All Personal Credentials) */
 .card__header--controls { align-items: center; }
@@ -1125,6 +1133,12 @@ html:not([data-version="v3"]) .pc-breakdown > [aria-labelledby="pc-types-title"]
 .page-toolbar__heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .page-toolbar__desc { color: var(--color-text-muted); line-height: 1.5; }
 .page-toolbar__title { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; color: var(--color-text); }
+/* Controls stay on the right while the heading shrinks (description clamps to 2 lines).
+   Once the heading content would drop below 560px wide, the controls wrap below it. */
+.page-toolbar { flex-wrap: wrap; column-gap: 24px; }
+.page-toolbar__left { flex: 1 1 560px; min-width: min(560px, 100%); }
+.page-toolbar__right { flex: none; flex-wrap: nowrap; }
+.page-toolbar__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* No section descriptions under card titles */
 html:not([data-version="v3"]) #view-profile .card__desc { display: none; }
 /* Summary metrics: no vertical stroke on the left */
@@ -1310,7 +1324,7 @@ html:not([data-version="v3"]) .bar__fill--blue { background: var(--chart-v2-blue
 
 /* Employee Profiles: right-aligned count / experience columns */
 #pf-table .pf-num { text-align: right; }
-#pf-table th.pf-num button { justify-content: flex-end; }
+#pf-table th.pf-num button { flex-direction: row-reverse; justify-content: flex-start; } /* right-aligned: sort arrow sits left of the label */
 
 /* Resizable columns: right stroke on header cells, darker on hover / drag / focus */
 #pf-table th { position: relative; }
@@ -1327,18 +1341,20 @@ html:not([data-version="v3"]) .bar__fill--blue { background: var(--chart-v2-blue
    120px (status counts), Employee Name fills the rest (at least 240px, so the table scrolls when narrower) */
 #pf-table { table-layout: fixed; min-width: calc(5 * 200px + 5 * 120px + 240px); }
 #pf-table th.pf-w-lg { width: 200px; }
-#pf-table th.pf-col-sm { width: 120px; }
+#pf-table th.pf-w-md { width: 160px; }
+#pf-table th.pf-col-sm { width: 104px; }
 #pf-table th, #pf-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Table footer with result count (Employee Profiles): Per page left · "Showing N results" + pages right */
 .pagination__right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .pagination__count { color: var(--gray-600); font-weight: 500; white-space: nowrap; }
-.pf-card > .pagination { padding: 16px 24px; border-top: 1px solid var(--color-border); }
+.pf-card > .pagination { padding: 12px 24px; border-top: 1px solid var(--color-border); }
 
 /* V2 · metric row: six cards, 2 of 12 columns each */
-.kpi-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.kpi-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; container-type: inline-size; }
 .kpi-row > * { grid-column: span 2; min-width: 0; }
-@media (max-width: 1200px) { .kpi-row > * { grid-column: span 4; } }
+/* 3 columns once a card would be narrower than 216px: 6 × 216 + 5 × 16 = 1376px of row width (measured on the row, so the open side drawer counts too) */
+@container (max-width: 1375px) { .kpi-row > * { grid-column: span 4; } }
 @media (max-width: 720px) { .kpi-row > * { grid-column: span 6; } }
 @media (max-width: 420px) { .kpi-row > * { grid-column: span 12; } }
 /* Clickable cards: chevron at the right end, shown on hover / focus; darker border on hover, blue when the filter is on */
@@ -1358,10 +1374,11 @@ html:not([data-version="v3"]) .bar__fill--blue { background: var(--chart-v2-blue
 .pf-chip button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: inherit; }
 .pf-chip button:hover { background: var(--blue-100); }
 
-/* V2 metric cards: 24px padding, 8px label→value; value + secondary text stay on one line so every card is the same height */
+/* V2 metric cards: 24px padding, 8px label→value; secondary text stays beside the value and wraps in place instead of truncating */
 .kpi-row .metric { padding: 24px; gap: 8px; justify-content: flex-start; }
-.kpi-row .metric__row { flex-wrap: nowrap; gap: 8px; min-width: 0; }
-.kpi-row .metric__sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpi-row .metric__row { flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.kpi-row .metric__value { flex: none; }
+.kpi-row .metric__sub { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; } /* stays beside the value; its text wraps inside its own column, never truncated */
 
 /* V2 toolbar: Generate Report comes after Export as PDF */
 html:not([data-version="v3"]) .page-toolbar__right #ask-wrap { order: 1; }
@@ -1396,32 +1413,36 @@ html:not([data-version="v3"]) .bar__track { background: transparent; }
 html:not([data-version="v3"]) .pc-breakdown > [aria-labelledby="pc-issuers-title"] { order: 2; }
 
 /* V2 · tertiary button (blue text, no border) — View All Issuers / Employers in chart headers */
-.btn--tertiary { border-color: transparent; box-shadow: none; background: transparent; color: var(--blue-600); padding-inline: 8px; margin: -6px -8px -6px 0; }
+.btn--tertiary { border-color: transparent; box-shadow: none; background: transparent; color: var(--blue-600); padding-inline: 12px; height: 36px; margin: -4px -12px -4px 0; }
 .btn--tertiary:hover { background: var(--blue-50); color: var(--blue-700); }
 html:not([data-version="v3"]) #view-profile .card__header:has(.btn--tertiary:not([hidden])) { align-items: center; flex-wrap: nowrap; }
 
 /* V2 · View All dialog (Figma 7746:7158) */
+/* Full-height right-edge panel below the pinned page header + tabs (the header stays full width). It sits inside #view-profile, so it only exists on the Insights view,
+   and it overlays the page (no backdrop, no layout shift). */
+:root { --list-panel-w: 480px; }
+.dash-view__main { display: contents; }
 .list-dialog {
-  position: fixed; inset: 0; margin: auto; height: fit-content; padding: 0;
-  width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
+  position: fixed; top: var(--list-panel-top, var(--nav-h)); right: 0; bottom: 0; left: auto; margin: 0; padding: 0;
+  width: min(var(--list-panel-w), 100vw); height: auto; max-height: none; z-index: 50;
   display: none; flex-direction: column; overflow: hidden;
-  background: var(--color-surface); border: 1px solid #e3e8ef; border-radius: 20px; box-shadow: var(--shadow-lg);
+  background: var(--color-surface); border: 0; border-left: 1px solid #e3e8ef; border-radius: 0; box-shadow: -12px 0 24px -4px rgba(16, 24, 40, 0.10), -4px 0 8px -2px rgba(16, 24, 40, 0.06);
 }
-.list-dialog[open] { display: flex; }
-.list-dialog::backdrop { background: rgba(52, 64, 84, 0.6); }
-.list-dialog__header { padding: 24px 64px 24px 24px; display: flex; flex-direction: column; gap: 8px; flex: none; }
-.list-dialog__title { font-size: 24px; font-weight: 600; line-height: 1.2; color: #000; }
-.list-dialog__desc { font-size: 14px; line-height: 1.5; letter-spacing: 0.07px; color: var(--gray-700); }
-.list-dialog__content { padding: 0 24px 24px; min-height: 0; display: flex; flex-direction: column; }
+.list-dialog[open] { display: flex; animation: list-panel-in 300ms ease-in-out; }
+.list-dialog.is-closing { animation: list-panel-out 300ms ease-in-out forwards; }
+@keyframes list-panel-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes list-panel-out { from { transform: none; } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .list-dialog[open], .list-dialog.is-closing { animation: none; } }
+.list-dialog__header { padding: 16px 16px 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none; border-bottom: 1px solid var(--gray-200); }
+.list-dialog__title { font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--gray-900); }
+.list-dialog__desc { margin: 0 0 12px; font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: 0.07px; color: var(--gray-700); flex: none; }
+.list-dialog__body { padding: 24px; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .list-dialog__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--gray-200); border-radius: 8px; overflow: auto; background: #fff; }
 .list-dialog__row { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-bottom: 1px solid var(--gray-200); font-size: 14px; line-height: 1.4; letter-spacing: -0.28px; }
 .list-dialog__row:last-child { border-bottom: 0; }
 .list-dialog__name { flex: 1 0 0; min-width: 0; font-weight: 600; color: var(--gray-900); }
 .list-dialog__meta { flex: none; font-weight: 500; color: var(--gray-500); white-space: nowrap; }
 .list-dialog__dot { color: var(--gray-300); }
-.list-dialog__close { position: absolute; top: 15px; right: 15px; padding: 10px; border-radius: 8px; display: flex; }
-.list-dialog__close:hover { background: var(--gray-50); }
-.list-dialog__close img { display: block; }
 @media (max-width: 480px) { .list-dialog__row { flex-wrap: wrap; } .list-dialog__meta { white-space: normal; } }
 
 /* V2 · Export as PDF: sections left unchecked in the dialog stay out of the printout */
@@ -1437,18 +1458,18 @@ html:not([data-version="v3"]) #view-profile .card__header:has(.btn--tertiary:not
 .pf-card > .table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
 #pf-table thead th { position: sticky; top: 0; z-index: 2; background: var(--gray-50); }
 /* Header bottom stroke: collapsed borders don't stay on sticky cells, so draw it as an inset shadow */
-#pf-table thead th { box-shadow: inset 0 -1px 0 var(--gray-200); }
+#pf-table thead th { border-bottom: 0; box-shadow: inset 0 -1px 0 var(--gray-200); } /* the sticky header draws its bottom stroke with the shadow; a collapsed border on top of it doubled the line */
 #pf-table thead th:first-child { box-shadow: inset -1px 0 0 var(--gray-200), inset 0 -1px 0 var(--gray-200); }
 #pf-table thead th:first-child { left: 0; z-index: 3; }
 @media print { .pf-card { height: auto; } .pf-card > .table-scroll { overflow: visible; } }
 
 /* ==========================================================================
-   Generate Report: suggestion bubble above the button (rotates every 5s,
+   Generate Report: suggestion bubble below the button (rotates every 5s,
    then rests 5 min before the next cycle; see modules/askBubble.js)
    ========================================================================== */
 .ask-wrap { position: relative; display: inline-flex; }
 .ask-bubble {
-  position: absolute; bottom: calc(100% + 12px); right: 0; z-index: 45; /* same layer as the pinned sub-header, later in the DOM, so it sits on top */
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 45; /* same layer as the pinned sub-header, later in the DOM, so it sits on top */
   display: flex; align-items: flex-start; gap: 8px;
   width: max-content; max-width: 280px; padding: 10px 12px;
   font: inherit; font-size: 13px; line-height: 18px; text-align: left; color: var(--gray-700);
@@ -1460,11 +1481,11 @@ html:not([data-version="v3"]) #view-profile .card__header:has(.btn--tertiary:not
 .ask-bubble:hover { background: var(--ai-tint) padding-box, var(--ai-gradient) border-box; }
 .ask-bubble:focus-visible { outline: 2px solid var(--blue-600, #2970ff); outline-offset: 2px; }
 .ask-bubble[hidden] { display: none; }
-/* Tail pointing down at the button */
+/* Tail pointing up at the button */
 .ask-bubble::after {
-  content: ""; position: absolute; top: 100%; right: 28px; width: 10px; height: 10px;
-  background: #fff; border-right: 1px solid #da32f3; border-bottom: 1px solid #da32f3;
-  transform: translateY(-5px) rotate(45deg);
+  content: ""; position: absolute; bottom: 100%; right: 28px; width: 10px; height: 10px;
+  background: #fff; border-left: 1px solid #da32f3; border-top: 1px solid #da32f3;
+  transform: translateY(5px) rotate(45deg);
 }
 .ask-bubble:hover::after { background: #fdf4ff; }
 /* Typing effect: an invisible copy of the full text sizes the bubble up front,
@@ -1477,8 +1498,8 @@ html:not([data-version="v3"]) #view-profile .card__header:has(.btn--tertiary:not
   vertical-align: -2px; background: currentColor; animation: ask-caret 0.8s steps(1) infinite;
 }
 @keyframes ask-caret { 50% { opacity: 0; } }
-body.panel-open .ask-bubble { display: none; }
-@keyframes ask-bubble-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+body.panel-open .ask-bubble, body.list-panel-open .ask-bubble { display: none; }
+@keyframes ask-bubble-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .ask-bubble { animation: none; }
   .ask-bubble__typed.is-typing::after { animation: none; }
@@ -1526,21 +1547,26 @@ html[data-version="v1"] .bar__track:not(.bars--thin .bar__track) { height: 20px;
 .list-dialog__table td { font-size: 14px; font-weight: 500; color: var(--gray-700); }
 
 /* All Employees: extra Last Name column (200px) */
-html[data-version="v1"] #pf-table { min-width: calc(6 * 200px + 5 * 120px + 240px); }
+/* Fixed total width so fixed-layout columns never stretch: First/Last Name, Trade, Total Credentials,
+   Total Work Experience = 200px each; Joined On / Last Activity On = 160px; Expiring/Expired/Incomplete = 104px */
+html[data-version="v1"] #pf-table { width: calc(5 * 200px + 2 * 160px + 3 * 104px); min-width: calc(5 * 200px + 2 * 160px + 3 * 104px); }
+html[data-version="v1"] #pf-table th:nth-child(2) { width: 200px; }
 
 /* All Employees: First Name and Last Name both pinned to the left (Last Name sits right after First Name;
    --pf-sticky-2 is First Name's rendered width, kept in sync by JS when columns are resized) */
 html[data-version="v1"] #pf-table th:first-child { width: 200px; }
 /* No stroke between First Name and Last Name (both pinned); the stroke sits after Last Name */
 html[data-version="v1"] #pf-table th:first-child, html[data-version="v1"] #pf-table td:first-child { box-shadow: none; }
+html[data-version="v1"] #pf-table thead th:first-child { box-shadow: inset 0 -1px 0 var(--gray-200); } /* keep the header's bottom stroke */
 html[data-version="v1"] #pf-table th:nth-child(2),
 html[data-version="v1"] #pf-table td:nth-child(2) { position: sticky; left: var(--pf-sticky-2, 200px); box-shadow: inset -1px 0 0 var(--gray-200); }
+html[data-version="v1"] #pf-table thead th:nth-child(2) { box-shadow: inset -1px 0 0 var(--gray-200), inset 0 -1px 0 var(--gray-200); }
 html[data-version="v1"] #pf-table th:nth-child(2) { z-index: 3; border-right-color: transparent; background: var(--gray-50); }
 html[data-version="v1"] #pf-table td:nth-child(2) { z-index: 1; background: var(--color-surface); }
 html[data-version="v1"] #pf-table tbody tr:hover td:nth-child(2) { background: var(--gray-25); }
 html[data-version="v1"] #pf-table th:nth-child(2):has(> .col-resizer:hover),
 html[data-version="v1"] #pf-table th:nth-child(2):has(> .col-resizer:focus-visible),
-html[data-version="v1"] #pf-table th:nth-child(2):has(> .col-resizer:active) { box-shadow: inset -1px 0 0 var(--gray-400); }
+html[data-version="v1"] #pf-table th:nth-child(2):has(> .col-resizer:active) { box-shadow: inset -1px 0 0 var(--gray-400), inset 0 -1px 0 var(--gray-200); }
 
 /* Bar chart value labels: Medium (500) instead of Semibold */
 html[data-version="v1"] .bar__value { font-weight: 500; }
@@ -1589,3 +1615,9 @@ html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body
 html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 24px; }
 @media (max-width: 720px) { html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__body { padding-inline: 16px; } }
 html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 40px; } /* Work Experience by Years: 40px side padding */
+
+/* Gray tertiary icon button (side-panel close) */
+.btn--tertiary-gray { border-color: transparent; box-shadow: none; background: transparent; color: var(--gray-500); }
+.btn--tertiary-gray:hover { background: var(--gray-100); color: var(--gray-700); }
+.list-dialog__close { flex: none; width: 36px; height: 36px; }
+.list-dialog__close img { display: block; }

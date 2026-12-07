@@ -87,6 +87,7 @@ function applyView() {
   $$('#view-switch [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
   $('#view-compliance').hidden = state.view !== 'compliance';
   $('#view-profile').hidden = state.view !== 'profile';
+  if (state.view !== 'profile' && $('#list-dialog').open) window.closeListPanel();
   // Trade filter, Reports and Generate Report belong to BuilderFax Insights only.
   $$('[data-insights-only]').forEach((el) => { el.hidden = state.view !== 'profile'; });
   $$('[data-compliance-only]').forEach((el) => { el.hidden = state.view !== 'compliance'; });
@@ -236,7 +237,7 @@ function renderProfileKpis() {
       isV1 ? { label: 'Expiring Credentials', value: fmt(creds.expiring90.length), info: 'Credentials expiring in the next 90 days', pfStatus: 'expiring' }
         : { label: 'Expiring Credentials', value: fmt(creds.expiring90.length), sub: 'in the next 90 days', pfStatus: 'expiring' },
       { label: 'Expired Credentials', value: fmt(creds.expired.length), sub: `by ${plural(new Set(creds.expired.map((c) => c.workerId)).size, 'employee')}`, pfStatus: 'expired' },
-      { label: 'Employees with Experience', value: fmt(kpis.withExp), sub: `${kpis.withExpPct}% of employees` },
+      { label: 'With Experience', value: fmt(kpis.withExp), sub: `${kpis.withExpPct}% of employees` },
       // V1: "years" is part of the value ("8.4 years"), not secondary text
       isV1 ? { label: 'Avg. Work Experience', value: `${fmt(exp.avgYears, 1)} years` }
         : { label: 'Avg. Work Experience', value: fmt(exp.avgYears, 1), sub: 'years' },
@@ -1235,13 +1236,8 @@ function openListDialog(kind) {
   const showCount = kind === 'issuers'; // only issuers also show a credential count
   const rows = allListRows(kind);
   const n = rows.length;
-  const copy = {
-    issuers: ['All Credential Issuers', isV1 ? `${fmt(n)} Issuing ${n === 1 ? 'Authority' : 'Authorities'}` : plural(n, 'issuer')],
-    credentials: ['All Personal Credentials', plural(n, 'credential')],
-    employers: ['All Past Employers', plural(n, 'employer')],
-  }[kind];
-  $('#list-dialog-title').textContent = copy[0];
-  $('#list-dialog-desc').textContent = copy[1];
+  const title = { issuers: 'All Credential Issuers', credentials: 'All Personal Credentials', employers: 'All Past Employers' }[kind];
+  $('#list-dialog-title').textContent = `${title} (${fmt(n)})`;
   if (isV1) {
     // V1: a table, so "employees" / "credentials" are column headers instead of repeated on every row
     const nameCol = { issuers: 'Issuing Authority', credentials: 'Credential', employers: 'Employer' }[kind];
@@ -1263,7 +1259,8 @@ function openListDialog(kind) {
     wrap.hidden = false;
     $('#list-dialog-list').hidden = true;
     wrap.scrollTop = 0;
-    $('#list-dialog').showModal();
+    $('#list-dialog').classList.remove('is-closing'); $('#list-dialog').show();
+    document.body.classList.add('list-panel-open'); window.placeListPanel();
     return;
   }
   $('#list-dialog-list').innerHTML = rows.map((r) => `
@@ -1272,14 +1269,41 @@ function openListDialog(kind) {
       <span class="list-dialog__meta">${plural(r.people.size, 'employee')}${showCount ? ` <span class="list-dialog__dot" aria-hidden="true">•</span> ${plural(r.total, 'credential')}` : ''}</span>
     </li>`).join('');
   $('#list-dialog-list').scrollTop = 0;
-  $('#list-dialog').showModal();
+  $('#list-dialog').classList.remove('is-closing'); $('#list-dialog').show();
+  document.body.classList.add('list-panel-open'); window.placeListPanel();
 }
 
 function initListDialog() {
   const dialog = $('#list-dialog');
   $$('[data-view-all]').forEach((b) => b.addEventListener('click', () => openListDialog(b.dataset.viewAll)));
-  dialog.querySelector('[data-close-list]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // backdrop
+  // Slide out (same 300ms ease-in-out as the slide in), then actually close.
+  const close = () => {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    document.body.classList.remove('list-panel-open');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { dialog.close(); return; }
+    dialog.classList.add('is-closing');
+  };
+  dialog.addEventListener('animationend', (e) => {
+    if (e.animationName !== 'list-panel-out') return;
+    dialog.classList.remove('is-closing');
+    dialog.close();
+  });
+  dialog.querySelector('[data-close-list]').addEventListener('click', close);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dialog.open) close(); });
+  window.closeListPanel = () => { // tab switch: the panel is hidden anyway, so close without animating
+    dialog.classList.remove('is-closing'); document.body.classList.remove('list-panel-open'); dialog.close();
+  };
+  // Sit below the pinned nav + page header/tabs, so only the Insights content area is narrowed.
+  const place = () => {
+    if (!dialog.open) return;
+    const bottomOf = (el) => (el && el.offsetParent !== null && el.offsetHeight ? el.getBoundingClientRect().bottom : 0);
+    const top = Math.max(bottomOf($('#global-nav')), bottomOf($('#sub-header')));
+    dialog.style.setProperty('--list-panel-top', `${Math.round(top)}px`);
+  };
+  window.placeListPanel = place;
+  window.addEventListener('scroll', place, { passive: true });
+  window.addEventListener('resize', place);
   if (isV1) {
     $('#we-depth').addEventListener('click', (e) => {
       const seg = e.target.closest('[data-seg]');

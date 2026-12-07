@@ -43,7 +43,7 @@ export function initAskBubble({ onAsk }) {
   };
 
   const next = () => {
-    if (paused) { timer = setTimeout(next, SHOW_MS); return; }
+    if (paused || document.body.classList.contains('list-panel-open')) { timer = setTimeout(next, SHOW_MS); return; }
     index += 1;
     if (index < SUGGESTED_REPORTS.length) {
       show(index);

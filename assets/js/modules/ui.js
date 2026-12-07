@@ -3,6 +3,7 @@
 import { employees } from './data.js';
 import { credentialCatalog } from './credentialCatalog.js';
 import { isV1, isV1V2, renderVersionSwitcher } from './version.js';
+import './dropdown.js'; // enhances rows-per-page selects
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
