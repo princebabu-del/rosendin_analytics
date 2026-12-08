@@ -1599,7 +1599,7 @@ html[data-version="v1"] #view-profile .grid--aligned > .card > .card__body:has(>
 }
 html[data-version="v1"] #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { flex-direction: row; align-items: center; }
 html[data-version="v1"] #view-profile .grid--aligned .bar { line-height: 20px; } /* row height = bar height */
-html[data-version="v1"] .kpi-row [data-pf-status] .metric__chev { opacity: 1; } /* Expiring / Expired cards: arrow always visible */
+html[data-version="v1"] .kpi-row [data-pf-status] .metric__chev, html[data-version="v1"] .kpi-row [data-pf-jump] .metric__chev { opacity: 1; } /* Expiring / Expired cards: arrow always visible */
 html[data-version="v1"] .kpi-row .metric__chev { color: var(--gray-500); }
 
 
