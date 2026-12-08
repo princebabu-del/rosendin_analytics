@@ -231,10 +231,8 @@ function renderProfileKpis() {
 
   if (isV1V2) {
     $('#kpis-v2').innerHTML = metricCards([
-      { label: 'Employees Who Joined', value: fmt(totalWorkers), pfJump: true,
-        // V1: out of every Rosendin employee, with the share
-        sub: isV1 ? `out of ${fmt(comp.total)} <span class="metric__dot" aria-hidden="true">•</span> ${comp.total ? Math.round((totalWorkers / comp.total) * 100) : 0}%` : undefined },
-      { label: 'Total Personal Credentials', value: fmt(creds.total), sub: `by ${fmt(kpis.withCreds)} employees` },
+      { label: 'Total Employees', value: fmt(totalWorkers), pfJump: true },
+      { label: 'Total Personal Credentials', value: fmt(creds.total) },
       isV1 ? { label: 'Expiring Credentials', value: fmt(creds.expiring90.length), info: 'Credentials expiring in the next 90 days', pfStatus: 'expiring' }
         : { label: 'Expiring Credentials', value: fmt(creds.expiring90.length), sub: 'in the next 90 days', pfStatus: 'expiring' },
       { label: 'Expired Credentials', value: fmt(creds.expired.length), sub: `by ${plural(new Set(creds.expired.map((c) => c.workerId)).size, 'employee')}`, pfStatus: 'expired' },
@@ -784,7 +782,7 @@ function initProfileTable() {
   pfExportDialog.addEventListener('click', (e) => { if (e.target === pfExportDialog) pfExportDialog.close(); });
   // Expiring Soon / Expired metric cards: toggle the status filter and scroll to the table
   $('#kpis-v2').addEventListener('click', (e) => {
-    // Employees Who Joined: just scroll to the All Employees table
+    // Total Employees: just scroll to the All Employees table
     if (e.target.closest('[data-pf-jump]')) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       $('.pf-card').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
