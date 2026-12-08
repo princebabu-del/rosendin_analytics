@@ -949,6 +949,7 @@ function renderProfileFilterBadge() {
   const badge = $('#pf-filter-count');
   badge.hidden = n === 0;
   badge.textContent = n;
+  $('#pf-reset').hidden = n === 0;
   $$('#kpis-v2 [data-pf-status]').forEach((c) => c.setAttribute('aria-pressed', String(pfStatusOnly(c.dataset.pfStatus))));
   if (isV1) renderExperience(); // donut highlights the Work Experience filter
 }
@@ -992,6 +993,13 @@ function initProfileFilters() {
     if (!e.target.closest('[data-cat-reset]')) return;
     state.pfDraft[state.pfCat].clear();
     renderProfileFilterOptions();
+  });
+  $('#pf-reset').addEventListener('click', () => {
+    state.pfFilters = pfEmpty();
+    state.pfDraft = pfEmpty();
+    state.pfPage = 1;
+    renderProfileFilterBadge();
+    renderProfileTable();
   });
   $('#pf-filter-reset').addEventListener('click', () => {
     state.pfDraft = pfEmpty();
