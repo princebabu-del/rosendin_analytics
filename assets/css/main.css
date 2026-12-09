@@ -1611,9 +1611,9 @@ html[data-version="v1"] .kpi-row .metric__chev { color: var(--gray-500); }
 
 /* Work experience row is 3 cards wide: keep the donut and legend side by side, with a smaller donut */
 html .grid-3.grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { padding-inline: 24px; }
-.grid-3.grid--aligned #we-depth.donut-block { flex-wrap: nowrap; justify-content: flex-start; gap: 40px; padding: 0; width: 100%; }
+.grid-3.grid--aligned #we-depth.donut-block { flex-wrap: nowrap; justify-content: center; align-items: center; gap: 40px; padding: 0; width: 100%; }
 .grid-3.grid--aligned #we-depth .donut { width: 160px !important; height: 160px !important; }
-.grid-3.grid--aligned #we-depth .legend { flex: 1 1 0; min-width: 0; gap: 10px; }
+.grid-3.grid--aligned #we-depth .legend { flex: 0 1 280px; max-width: 280px; min-width: 0; gap: 10px; }
 #we-depth .legend__pct { display: none; } /* Work Experience by Years: counts only */
 #we-depth .legend__row { grid-template-columns: 12px 1fr auto; } /* no empty column after the count */
 
