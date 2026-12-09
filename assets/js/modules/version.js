@@ -51,6 +51,11 @@ function setVersion(v) {
   location.href = url.toString();
 }
 
+const EXPERTISE_KEY = 'bf-show-we-expertise'; // hidden by default
+let EXPERTISE_ON = false;
+try { EXPERTISE_ON = localStorage.getItem(EXPERTISE_KEY) === '1'; } catch { /* storage unavailable */ }
+document.documentElement.dataset.weExpertise = EXPERTISE_ON ? 'on' : 'off';
+
 export function renderVersionSwitcher() {
   if (document.getElementById('version-switcher')) return;
   const current = VERSIONS.find((v) => v.id === VERSION);
@@ -65,6 +70,10 @@ export function renderVersionSwitcher() {
           <span class="version-option__label">${v.label}</span>
           <span class="version-option__desc">${v.desc}</span>
         </button>`).join('')}
+      <label class="version-check">
+        <input type="checkbox" id="we-expertise-toggle" ${EXPERTISE_ON ? 'checked' : ''} />
+        <span>Show Work Experience by Expertise</span>
+      </label>
     </div>
     <button type="button" class="version-switcher__toggle" aria-expanded="false" aria-controls="version-panel">
       <span class="version-switcher__dot" aria-hidden="true"></span>${current.label} · ${current.desc}
@@ -84,6 +93,10 @@ export function renderVersionSwitcher() {
     if (!opt) return;
     if (opt.dataset.version === VERSION) { setOpen(false); return; }
     setVersion(opt.dataset.version);
+  });
+  panel.querySelector('#we-expertise-toggle').addEventListener('change', (e) => {
+    document.documentElement.dataset.weExpertise = e.target.checked ? 'on' : 'off';
+    try { localStorage.setItem(EXPERTISE_KEY, e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
   });
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { setOpen(false); toggle.focus(); }

@@ -1107,6 +1107,12 @@ html:not([data-version="v3"]) .pc-breakdown > [aria-labelledby="pc-types-title"]
   box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px;
 }
 .version-switcher__panel[hidden] { display: none; }
+.version-check { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-input); font-size: var(--text-sm); color: var(--gray-700, inherit); cursor: pointer; }
+.version-check input { margin: 0; accent-color: var(--blue-600); }
+/* Work Experience by Expertise is hidden unless enabled in the version controls; the other two cards then take 6 of 12 columns each */
+html[data-we-expertise="off"] [aria-labelledby="we-expertise-title"] { display: none; }
+html[data-we-expertise="off"] .grid-3[aria-label="Work experience"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { html[data-we-expertise="off"] .grid-3[aria-label="Work experience"] { grid-template-columns: 1fr; } }
 .version-switcher__title {
   margin: 0 0 4px; font-size: var(--text-xs); font-weight: 600;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-500);
