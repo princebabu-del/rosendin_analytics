@@ -95,7 +95,7 @@ export function renderChrome({ root = '.', activeTab = 'compliance' } = {}) {
           </a>
           <ul class="nav-list" role="list">
             ${navItems.map(([n, hasMenu]) => `
-              <li><a class="nav-item" href="#" ${n === 'Resources' ? 'aria-current="page"' : ''}>${n}${hasMenu ? `
+              <li><a class="nav-item" href="#" ${n === 'HR' ? 'aria-current="page"' : ''}>${n}${hasMenu ? `
                 <img src="${root}/assets/icons/nav-chevron-down.svg" alt="" />` : ''}</a></li>`).join('')}
           </ul>
         </div>
