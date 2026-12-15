@@ -93,7 +93,7 @@ export function renderChrome({ root = '.', activeTab = 'compliance' } = {}) {
             <img class="logo__mark" src="${root}/assets/icons/logomark.svg" alt="" />
             <img class="logo__type" src="${root}/assets/icons/logotype.svg" alt="Lumber" />
           </a>
-          <ul class="nav-list" role="list">
+          <ul class="nav-list" role="list" aria-label="Main navigation">
             ${navItems.map(([n, hasMenu]) => `
               <li><a class="nav-item" href="#" ${n === 'HR' ? 'aria-current="page"' : ''}>${n}${hasMenu ? `
                 <img src="${root}/assets/icons/nav-chevron-down.svg" alt="" />` : ''}</a></li>`).join('')}
@@ -264,7 +264,7 @@ export function legend(segments, { countFirst = false } = {}) {
       const attrs = s.key == null ? '' : ` type="button" data-seg="${esc(s.key)}" aria-pressed="${!!s.active}"`;
       return `
     <${tag} class="legend__row${s.dim ? ' is-dim' : ''}"${attrs}>
-      <span class="legend__swatch" style="background:${s.color}"></span>
+      <span class="legend__swatch" style="background:${s.color}" aria-hidden="true"></span>
       <span class="legend__label">${esc(s.label)}</span>
       <span class="legend__count num">${fmt(s.value)}</span>
       <span class="legend__pct num">${pct(s)}%</span>
@@ -273,7 +273,7 @@ export function legend(segments, { countFirst = false } = {}) {
   }
   return `<div class="legend">${segments.map((s) => `
     <div class="legend__row">
-      <span class="legend__swatch" style="background:${s.color}"></span>
+      <span class="legend__swatch" style="background:${s.color}" aria-hidden="true"></span>
       <span class="legend__label">${esc(s.label)}</span>
       <span class="legend__pct num">${Math.round((s.value / total) * 100)}%</span>
       <span class="legend__count num">${fmt(s.value)}</span>
@@ -285,7 +285,7 @@ export function bars(rows, { variant = '', max, suffix = '', decimals = 0 } = {}
   if (!rows.length) return '<p class="empty">No data for this trade yet.</p>';
   const top = max ?? Math.max(...rows.map((r) => r.value), 1);
   return `<ul class="bars" role="list">${rows.map((r) => `
-    <li class="bar">
+    <li class="bar" role="meter" aria-label="${esc(r.label)}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${r.value}" aria-valuetext="${fmt(r.value, decimals)}${suffix}">
       <span class="bar__label">${esc(r.label)}</span>
       <span class="bar__track"><span class="bar__fill ${variant ? `bar__fill--${variant}` : ''}" style="width:${(r.value / top) * 100}%"></span></span>
       <span class="bar__value num">${fmt(r.value, decimals)}${suffix}</span>
@@ -333,7 +333,7 @@ export function columnChart(rows, series, { yLabel = '', xLabel = '', height = 2
 /** Inline progress bar (the "Compliance Score" cell style from Figma). */
 export function progress(pct) {
   const color = pct >= 90 ? 'var(--success-500)' : pct >= 70 ? 'var(--warning-500)' : 'var(--error-500)';
-  return `<div class="progress"><span class="progress__track"><span class="progress__fill" style="width:${pct}%;background:${color}"></span></span><span class="progress__value num">${pct}%</span></div>`;
+  return `<div class="progress" role="progressbar" aria-label="Completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="progress__track"><span class="progress__fill" style="width:${pct}%;background:${color}"></span></span><span class="progress__value num">${pct}%</span></div>`;
 }
 
 /** Download rows as a CSV file (opens directly in Excel). */

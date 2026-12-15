@@ -333,7 +333,7 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 .table { width: 100%; border-collapse: collapse; min-width: 860px; }
 .table th {
   background: var(--gray-50); height: 44px; padding: 12px 24px;
-  text-align: left; font-size: var(--text-sm); font-weight: 500; letter-spacing: -0.28px; line-height: 1.4; color: var(--color-text-subtle);
+  text-align: left; font-size: var(--text-sm); font-weight: 500; letter-spacing: -0.28px; line-height: 1.4; color: #667085;
   border-bottom: 1px solid var(--color-border); white-space: nowrap;
 }
 .table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; font-weight: 500; color: inherit; }
@@ -435,7 +435,7 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 /* AI accent: blue → pink gradient border; sparkle icons pick up the same gradient. */
 .btn--ai { border-color: transparent; color: var(--gray-700); background: linear-gradient(#fff, #fff) padding-box, var(--ai-gradient) border-box; }
 .btn--ai:hover { background: var(--ai-tint) padding-box, var(--ai-gradient) border-box; }
-.icon--ai { stroke: url(#ai-grad); }
+.icon--ai { stroke: var(--blue-600); }
 .btn--primary .icon--ai, .badge .icon--ai { stroke: currentColor; }
 .btn--icon { width: 40px; padding: 0; }
 .btn--sm.btn--icon { width: 32px; }
@@ -1177,20 +1177,22 @@ html:not([data-version="v3"]) .summary-section .metric { border-left: 0; padding
 .fdrawer__title { font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--color-text-strong); }
 .fdrawer__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } /* categories narrower than options */
 .fdrawer__cats {
-  padding: 16px; border-right: 1px solid var(--color-border);
-  display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  padding: 12px; border-right: 1px solid var(--color-border);
+  display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
 }
 .fdrawer__cat {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  width: 100%; padding: 10px 16px; border-radius: var(--radius); text-align: left;
-  font-size: var(--text-md); font-weight: 500; color: var(--gray-700);
+  width: 100%; padding: 8px 12px; border-radius: var(--radius); text-align: left;
+  font-size: 14px; font-weight: 500; color: var(--gray-700);
 }
 .fdrawer__cat:hover { background: var(--gray-50); }
 .fdrawer__cat[aria-selected="true"] { background: var(--gray-100); color: var(--color-text-strong); }
 .fdrawer__cat:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.fdrawer__opts { padding: 16px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.fdrawer__opts { padding: 16px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .fdrawer__opts-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fdrawer__opt { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: var(--text-md); color: var(--color-text-strong); cursor: pointer; }
+.fdrawer__opt { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-strong); cursor: pointer; }
+.fdrawer__opt .check { width: 16px; height: 16px; flex: none; margin: 0; }
+.fdrawer__count { line-height: 20px; font-size: 14px; font-weight: 400; color: var(--gray-500); }
 .fdrawer__reset { color: var(--blue-700); font-size: var(--text-sm); font-weight: 600; padding: 4px 0; }
 .fdrawer__reset:hover:not(:disabled) { color: var(--blue-800, var(--blue-700)); text-decoration: underline; }
 .fdrawer__reset:disabled { color: var(--gray-400); cursor: default; }
@@ -1554,9 +1556,9 @@ html[data-version="v1"] .bar__track:not(.bars--thin .bar__track) { height: 20px;
 .list-dialog__table td { font-size: 14px; font-weight: 500; color: var(--gray-700); }
 
 /* All Employees: extra Last Name column (200px) */
-/* Fixed total width so fixed-layout columns never stretch: First/Last Name, Trade, Total Credentials,
+/* Minimum total width (table fills the card when wider, so no empty space on the right): First/Last Name, Trade, Total Credentials,
    Total Work Experience = 200px each; Joined On / Last Activity On = 160px; Expiring/Expired/Incomplete = 104px */
-html[data-version="v1"] #pf-table { width: calc(5 * 200px + 2 * 160px + 3 * 104px); min-width: calc(5 * 200px + 2 * 160px + 3 * 104px); }
+html[data-version="v1"] #pf-table { width: 100%; min-width: calc(5 * 200px + 2 * 160px + 3 * 104px); }
 html[data-version="v1"] #pf-table th:nth-child(2) { width: 200px; }
 
 /* All Employees: First Name and Last Name both pinned to the left (Last Name sits right after First Name;
@@ -1671,3 +1673,4 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
 .dash-view.layout-bento { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
 .layout-bento .layout-item { margin-bottom: 16px; }
 .is-editing-layout .layout-grid { padding-bottom: 160px; } /* room to drop sections lower */
+.fdrawer__cat .pill { background: var(--blue-50); border-color: var(--blue-100); color: var(--blue-700); } /* subtle blue count badge */

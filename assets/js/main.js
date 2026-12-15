@@ -912,7 +912,7 @@ function renderProfileFilters() {
         <input class="input input--md" type="search" data-opt-search placeholder="Search ${esc(cat.label.toLowerCase())}" value="${esc(state.pfOptQuery)}" />
       </label>` : ''}
     <div class="fdrawer__opts-head">
-      <label class="fdrawer__opt"><input class="check" type="checkbox" data-select-all />Select All</label>
+      <span class="fdrawer__count" data-sel-count aria-live="polite"></span>
       <button class="fdrawer__reset" type="button" data-cat-reset>Reset</button>
     </div>
     <div class="fdrawer__list" data-opt-list></div>`;
@@ -928,11 +928,7 @@ function renderProfileFilterOptions() {
     <label class="fdrawer__opt">
       <input class="check" type="checkbox" data-opt="${esc(o.value)}" ${sel.has(o.value) ? 'checked' : ''} />${esc(o.label)}
     </label>`).join('') || `<p class="fdrawer__empty">No ${esc(cat.label.toLowerCase())} match your search.</p>`;
-  const picked = opts.filter((o) => sel.has(o.value)).length;
-  const selectAll = $('#pf-filter-opts [data-select-all]');
-  selectAll.checked = opts.length > 0 && picked === opts.length;
-  selectAll.indeterminate = picked > 0 && picked < opts.length;
-  selectAll.disabled = opts.length === 0;
+  $('#pf-filter-opts [data-sel-count]').textContent = `${sel.size} selected`;
   $('#pf-filter-opts [data-cat-reset]').disabled = sel.size === 0;
   // Category pills + footer buttons
   const pill = (n) => (n ? `<span class="pill num">${n}</span>` : '');
@@ -981,9 +977,7 @@ function initProfileFilters() {
   $('#pf-filter-opts').addEventListener('change', (e) => {
     const cat = PF_FILTERS.find((c) => c.key === state.pfCat);
     const sel = state.pfDraft[cat.key];
-    if (e.target.matches('[data-select-all]')) {
-      pfVisibleOptions(cat).forEach((o) => (e.target.checked ? sel.add(o.value) : sel.delete(o.value)));
-    } else if (e.target.dataset.opt != null) {
+    if (e.target.dataset.opt != null) {
       if (e.target.checked) sel.add(e.target.dataset.opt);
       else sel.delete(e.target.dataset.opt);
     } else return;

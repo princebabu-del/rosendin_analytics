@@ -25,7 +25,7 @@
         <label class="emp-search">
           <span class="sr-only">Search employees</span>
           <img src="../assets/icons/employee/search-md.svg" alt="" width="20" height="20" />
-          <input id="emp-search" type="search" placeholder="Search employees" autocomplete="off" />
+          <input id="emp-search" aria-label="Search employees" type="search" placeholder="Search employees" autocomplete="off" />
         </label>
 
         <div class="emp-toolbar__right">
@@ -54,14 +54,14 @@
               <label class="popover__field">
                 <span class="popover__label">Project</span>
                 <span class="select-wrap select-wrap--block">
-                  <select class="select select--sm" id="emp-filter-project"></select>
+                  <select class="select select--sm" id="emp-filter-project" aria-label="Filter by project"></select>
                   <img class="chev" src="../assets/icons/chevron-down.svg" alt="" />
                 </span>
               </label>
               <label class="popover__field">
                 <span class="popover__label">Trade</span>
                 <span class="select-wrap select-wrap--block">
-                  <select class="select select--sm" id="emp-filter-trade"></select>
+                  <select class="select select--sm" id="emp-filter-trade" aria-label="Filter by trade"></select>
                   <img class="chev" src="../assets/icons/chevron-down.svg" alt="" />
                 </span>
               </label>
@@ -76,7 +76,7 @@
       <div class="emp-chips" id="emp-chips" hidden></div>
 
       <div class="table-scroll" style="border-top:0">
-        <table class="table emp-table" id="emp-table">
+        <table class="table emp-table" id="emp-table" aria-label="Employees">
           <colgroup></colgroup>
           <thead><tr></tr></thead>
           <tbody></tbody>

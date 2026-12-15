@@ -27,8 +27,8 @@
   </script>
 </head>
 <body>
-  <header id="global-nav" class="global-nav"></header>
-  <div id="sub-header" class="sub-header"></div>
+  <header id="global-nav" class="global-nav" aria-label="Lumber global navigation"></header>
+  <div id="sub-header" class="sub-header" role="region" aria-label="Credential Management header"></div>
 
   <main class="page" id="app">
     <!-- ============================================================ DASHBOARD -->
@@ -88,7 +88,7 @@
               <p class="card__desc">Get a clear view of credential status across your workforce, helping identify compliance risks and training needs.</p>
             </div>
           </div>
-          <div class="card__body"><div class="donut-block" id="health-chart"></div></div>
+          <div class="card__body"><div class="donut-block" id="health-chart" role="group" aria-label="Credential health chart and legend"></div></div>
         </section>
 
         <section class="card" aria-labelledby="exp-title">
@@ -112,7 +112,7 @@
           </div>
         </div>
         <div class="table-scroll" style="border-top:0">
-          <table class="table" id="score-table">
+          <table class="table" id="score-table" aria-labelledby="score-title">
             <colgroup><col /><col style="width:320px" /><col style="width:200px" /><col style="width:200px" /><col style="width:224px" /></colgroup>
             <thead>
               <tr>
@@ -165,7 +165,7 @@
               <p class="card__desc">Personal credentials split by who issued them.</p>
             </div>
           </div>
-          <div class="card__body"><div class="donut-block" id="pc-donut"></div></div>
+          <div class="card__body"><div class="donut-block" id="pc-donut" role="group" aria-label="NCCER badges vs other issuers chart and legend"></div></div>
         </section>
         <section class="card card--fill" aria-labelledby="pc-issuers-title">
           <div class="card__header">
@@ -262,7 +262,7 @@
           </div>
           </div>
           <div class="table-scroll">
-            <table class="table" id="pc-table">
+            <table class="table" id="pc-table" aria-labelledby="pc-title">
               <thead>
                 <tr>
                   <th scope="col"><button type="button" data-sort="name">Credential Name</button></th>
@@ -302,7 +302,7 @@
           </div>
         </div>
         <div class="table-scroll">
-          <table class="table" id="pf-table">
+          <table class="table" id="pf-table" aria-labelledby="pf-title">
             <thead>
               <tr>
                 <th scope="col"><button type="button" data-sort="name">Employee Name</button></th>
