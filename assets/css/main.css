@@ -1678,7 +1678,7 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
 /* Print / Export as PDF: page title on the left end of the bottom margin, page number centered, date & time on the right end
    (replaces the browser's default header; values are set by JS in the beforeprint handler) */
 @page {
-  margin: 16mm 12mm;
+  margin: 0 0 16mm; /* zero top margin: Chrome then draws no browser header (date/title); content is inset with body padding */
   @bottom-left { content: var(--print-title, "BuilderFax Insights"); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
   @bottom-right { content: var(--print-stamp, ""); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
   @bottom-center { content: counter(page); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
@@ -1706,3 +1706,6 @@ html:not([data-version="v3"]) #view-profile .card__header { border-bottom: 0; }
    of the body instead of floating in the middle of the 267px min-height) */
 html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__header { padding-bottom: 0; }
 html[data-version="v1"] #view-profile .grid--aligned > .card > .card__body:not(:has(> #we-depth.donut-block)) { justify-content: flex-start; }
+@media print {
+  body { padding: 14mm 12mm 0 !important; }
+}
