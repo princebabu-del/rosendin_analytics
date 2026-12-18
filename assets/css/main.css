@@ -1693,3 +1693,11 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
     white-space: normal; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; line-height: 1.4;
   }
 }
+
+/* Print: keep background colors (bar fills, donut legends, badges) instead of letting the browser drop them */
+@media print {
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* BuilderFax Insights cards (V1/V2): no divider under the card header, on screen and in the PDF */
+html:not([data-version="v3"]) #view-profile .card__header { border-bottom: 0; }
