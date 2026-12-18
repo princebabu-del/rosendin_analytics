@@ -1674,3 +1674,12 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
 .layout-bento .layout-item { margin-bottom: 16px; }
 .is-editing-layout .layout-grid { padding-bottom: 160px; } /* room to drop sections lower */
 .fdrawer__cat .pill { background: var(--blue-50); border-color: var(--blue-100); color: var(--blue-700); } /* subtle blue count badge */
+
+/* Print / Export as PDF: page title on the left end of the top margin, date & time on the right end
+   (replaces the browser's default header; values are set by JS in the beforeprint handler) */
+@page {
+  margin: 16mm 12mm;
+  @top-left { content: var(--print-title, "BuilderFax Insights"); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
+  @top-right { content: var(--print-stamp, ""); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
+  @bottom-center { content: counter(page); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
+}

@@ -1603,3 +1603,12 @@ function initPdfDialog() {
     setTimeout(() => window.print(), 0); // let the dialog close before the print preview opens
   });
 }
+
+// Print header: page title (left) + date & time (right), rendered by the @page margin boxes
+window.addEventListener('beforeprint', () => {
+  const root = document.documentElement.style;
+  const title = document.title.split(' · ')[0];
+  const stamp = new Date().toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  root.setProperty('--print-title', JSON.stringify(title));
+  root.setProperty('--print-stamp', JSON.stringify(stamp));
+});
