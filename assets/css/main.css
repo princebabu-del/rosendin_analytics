@@ -1683,3 +1683,13 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
   @top-right { content: var(--print-stamp, ""); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
   @bottom-center { content: counter(page); font: 500 11px/1 Inter, system-ui, sans-serif; color: #667085; vertical-align: middle; }
 }
+
+/* Export as PDF: static report. No tooltip/arrow icons on metric cards, no View All buttons, no All Employees table;
+   chart labels wrap onto up to 2 lines and truncate after that. */
+@media print {
+  .metric__chev, .metric__info, [data-view-all], .pf-card { display: none !important; }
+  .bar__label, .legend__label {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    white-space: normal; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; line-height: 1.4;
+  }
+}
