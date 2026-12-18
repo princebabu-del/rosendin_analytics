@@ -1701,3 +1701,8 @@ html #view-profile .grid--aligned > .card > .card__body:has(> #we-depth.donut-bl
 
 /* BuilderFax Insights cards (V1/V2): no divider under the card header, on screen and in the PDF */
 html:not([data-version="v3"]) #view-profile .card__header { border-bottom: 0; }
+
+/* Insights chart cards: with no divider or description, the title sits 24px above the chart (bars start at the top
+   of the body instead of floating in the middle of the 267px min-height) */
+html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__header { padding-bottom: 0; }
+html[data-version="v1"] #view-profile .grid--aligned > .card > .card__body:not(:has(> #we-depth.donut-block)) { justify-content: flex-start; }
