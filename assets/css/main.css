@@ -1707,5 +1707,7 @@ html:not([data-version="v3"]) #view-profile .card__header { border-bottom: 0; }
 html:not([data-version="v3"]) #view-profile .grid--aligned > .card > .card__header { padding-bottom: 0; }
 html[data-version="v1"] #view-profile .grid--aligned > .card > .card__body:not(:has(> #we-depth.donut-block)) { justify-content: flex-start; }
 @media print {
-  body { padding: 14mm 0 0 !important; }
+  /* The top page margin is 0 (so Chrome draws no header), so a repeating table-header spacer gives every page its top margin */
+  body { padding: 0 !important; display: table; width: 100%; }
+  body::before { content: ""; display: table-header-group; height: 12mm; }
 }
