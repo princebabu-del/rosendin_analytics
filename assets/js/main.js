@@ -2,9 +2,9 @@ import {
   TRADES, CREDENTIAL_CATEGORIES, getAnalytics, getCompliance, workerById, employeeById, tradeName, formatDate, TODAY,
   workers as allWorkers, workerYears, assignedCredentials,
 } from './modules/data.js';
-import { isV1, isV1V2 } from './modules/version.js';
+import { isV1, isV1V2, isEmptyScenario } from './modules/version.js';
 import {
-  esc, personCell, fmt, icon, renderChrome, toast, donut, legend, bars, progress, columnChart, downloadExcel, paginationHtml,
+  esc, personCell, fmt, icon, renderChrome, toast, donut, legend, bars, progress, columnChart, downloadExcel, paginationHtml, emptyState, emptyNote,
 } from './modules/ui.js';
 import { buildReport } from './modules/reports.js';
 import { store } from './modules/reportStore.js';
@@ -113,7 +113,7 @@ const personOf = (id) => employeeById(id) ?? workerById(id);
 /* ===================================================== 1 · Compliance overview */
 function renderComplianceKpis() {
   const up = compAll.trend >= 0;
-  const trend = `<span class="trend trend--${up ? 'up' : 'down'}">${up ? icon.arrowUpRight('icon-sm') : icon.arrowDownRight('icon-sm')}${Math.abs(compAll.trend)}% vs. last 7 days</span>`;
+  const trend = !compAll.total ? '' : `<span class="trend trend--${up ? 'up' : 'down'}">${up ? icon.arrowUpRight('icon-sm') : icon.arrowDownRight('icon-sm')}${Math.abs(compAll.trend)}% vs. last 7 days</span>`;
   const cards = [
     { label: 'Overall Compliance Score', value: `${compAll.overall}%`, extra: trend },
     { label: 'Compliant (&gt;90%)', value: fmt(compAll.compliant) },
@@ -129,12 +129,13 @@ function renderComplianceKpis() {
 
 function renderHealth() {
   // Figma: 232px ring, no center label, legend 280px wide.
-  $('#health-chart').innerHTML = donut(compAll.health, { size: 232, thickness: 58, hideCenter: true })
-    + legend(compAll.health);
+  zeroDonut($('#health-chart'), compAll.health, { size: 232, thickness: 58, hideCenter: true }, EMPTY.assigned());
 }
 
 function renderExpirations() {
-  $('#exp-chart').innerHTML = columnChart(compAll.windows, SERIES, { yLabel: 'Credentials', xLabel: 'Days' });
+  // Fixed 30/60/90-day windows: drawn at zero with a note when nothing expires.
+  $('#exp-chart').innerHTML = columnChart(compAll.windows, SERIES, { yLabel: 'Credentials', xLabel: 'Days' })
+    + (compAll.windows.some((w) => w.assigned) ? '' : emptyNote(EMPTY.expirations()));
 }
 
 /* ================================================================ Helpers */
@@ -166,7 +167,8 @@ function renderScoreTable() {
       <td><span class="badge badge--${r.status.tone}">${r.status.label}</span></td>
       <td><a class="link num" href="pages/employee.html?${state.scoreBy}=${encodeURIComponent(r.id)}" aria-label="${r.employees} employees in ${esc(r.name)}">${r.employees}</a></td>
       <td class="num">${r.expiring}</td>
-    </tr>`).join('') || '<tr><td colspan="5" class="empty">No employees for this trade.</td></tr>';
+    </tr>`).join('') || emptyRow(5, { title: 'No compliance scores yet', desc: `Scores appear once employees are assigned to ${state.scoreBy === 'project' ? 'projects' : 'trades'}.` });
+  $('#score-pagination').hidden = !rows.length;
   $('#score-pagination').innerHTML = paginationHtml('score', state.scorePage, pages, state.scorePerPage, [10, 25]);
 }
 
@@ -201,9 +203,32 @@ const CHEVRON_RIGHT = isV1
 
 const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
 
+/* ---- Empty states: the selected trade has no data for a section */
+const whose = () => (state.trade === 'all' ? 'No employees' : `No ${tradeName(state.trade)} employees`);
+const EMPTY = {
+  issuers: () => ({ title: 'No issuers yet', desc: `${whose()} have added personal credentials yet.` }),
+  credentials: () => ({ title: 'No personal credentials yet', desc: `${whose()} have added personal credentials yet.` }),
+  experience: () => ({ title: 'No work experience yet', desc: `${whose()} have added work experience yet.` }),
+  employees: () => ({ title: 'No employees yet', desc: `${whose()} are sharing their BuilderFax profile yet.` }),
+  assigned: () => ({ title: 'No assigned credentials yet', desc: 'Credentials appear here once they are assigned to employees.' }),
+  expirations: () => ({ title: 'No upcoming expirations', desc: 'No assigned credentials expire in the next 90 days.' }),
+};
+/** Empty state inside a table body, spanning every column. */
+const emptyRow = (cols, empty) => `<tr class="empty-row"><td colspan="${cols}">${emptyState(empty)}</td></tr>`;
+/*
+ * A donut card's body. Its categories are fixed, so with no data it still draws: a grey ring,
+ * the legend with plain 0s (no 0% of nothing), and a one-line note saying why.
+ */
+function zeroDonut(el, segments, opts, empty, { legendSegments = segments, legendOpts = {} } = {}) {
+  const has = segments.some((s) => s.value);
+  el.classList.add('donut-block');
+  el.innerHTML = donut(segments, opts) + legend(legendSegments, { ...legendOpts, hidePct: !has }) + (has ? '' : emptyNote(empty));
+}
+
 /* Metric cards; a card with `status` is a button that filters All Personal Credentials by that status. */
 function metricCards(cards) {
-  return cards.map((c) => {
+  const none = !data.totalWorkers; // no employees: zero values in their usual format, no secondary text or links
+  return cards.map((c) => (none ? { label: c.label, info: c.info, value: c.value } : c)).map((c) => {
     const body = `
       <p class="metric__label">${c.info ? `<span class="metric__label-text">${c.label}${INFO_FILL(c.info)}</span>` : c.label}${c.status || c.pfStatus || c.pfJump ? CHEVRON_RIGHT : ''}</p>
       <div class="metric__row">
@@ -237,8 +262,8 @@ function renderProfileKpis() {
         : { label: 'Expiring Credentials', value: fmt(creds.expiring90.length), sub: 'in the next 90 days', pfStatus: 'expiring' },
       { label: 'Expired Credentials', value: fmt(creds.expired.length), sub: `by ${plural(new Set(creds.expired.map((c) => c.workerId)).size, 'employee')}`, pfStatus: 'expired' },
       { label: 'With Experience', value: fmt(kpis.withExp), sub: `${kpis.withExpPct}% of employees` },
-      // V1: "years" is part of the value ("8.4 years"), not secondary text
-      isV1 ? { label: 'Avg. Work Experience', value: `${fmt(exp.avgYears, 1)} years` }
+      // V1: "yrs" is part of the value ("8.4 yrs"), not secondary text
+      isV1 ? { label: 'Avg. Work Experience', value: `${fmt(exp.avgYears, 1)} yrs` }
         : { label: 'Avg. Work Experience', value: fmt(exp.avgYears, 1), sub: 'years' },
     ]);
     return;
@@ -268,11 +293,11 @@ function renderCredentialSummary() {
     { label: 'Other issuers', value: creds.other, color: OTHER_COLOR },
   ];
   // Same donut spec as Credential Health (232px, 58px ring, no center label), legend stacked below.
-  $('#pc-donut').innerHTML = donut(segments, { size: 232, thickness: 58, hideCenter: true }) + legend(segments);
+  zeroDonut($('#pc-donut'), segments, { size: 232, thickness: 58, hideCenter: true }, EMPTY.credentials());
   // Top 10 actual rows (no "Others" bucket); V2 shows View All when there are more.
-  $('#pc-issuers').innerHTML = bars(topN(creds.byIssuer, TOP_BARS));
+  $('#pc-issuers').innerHTML = bars(topN(creds.byIssuer, TOP_BARS), { empty: EMPTY.issuers() });
   $('#view-all-issuers').hidden = !hasOthers(creds.byIssuer, TOP_BARS); // V2 only (button is data-v2-only)
-  $('#pc-types').innerHTML = bars(topN(creds.byType, TOP_BARS));
+  $('#pc-types').innerHTML = bars(topN(creds.byType, TOP_BARS), { empty: EMPTY.credentials() });
   $('#view-all-credentials').hidden = !hasOthers(creds.byType, TOP_BARS); // V2 only (button is data-v2-only)
 }
 
@@ -371,7 +396,9 @@ function renderCredentialTable() {
       <td class="nowrap"><span class="badge badge--${st.tone}">${st.label}</span>${st.expiringIn != null ? `<span class="cell-sub cell-sub--inline due">${expiringText(st.expiringIn)}</span>` : ''}</td>
       <td class="cell-actions">${st.rank < 2 ? nudgeButton(c.id, w.name) : ''}</td>
     </tr>`;
-  }).join('') : '<tr><td colspan="8" class="empty">No credentials match your search.</td></tr>';
+  }).join('') : data.credentials.length
+    ? '<tr><td colspan="8" class="empty">No credentials match your search.</td></tr>'
+    : emptyRow(8, EMPTY.credentials());
 
   // Pagination only appears once there are more credentials than fit on one 25-row page.
   const paged = rows.length > PC_MIN_PAGE;
@@ -642,7 +669,9 @@ function renderProfileTable() {
       <td class="nowrap num pf-num${r.years || r.months ? '' : ' pf-zero'}">${expText(r.years, r.months)}</td>
       <td class="nowrap num">${formatDate(r.created)}</td>
       <td class="nowrap num">${formatDate(r.activity)}</td>
-    </tr>`).join('') || `<tr><td colspan="${PF_COLS}" class="empty">No employees match your search or filters.</td></tr>`;
+    </tr>`).join('') || (profileRows().length
+    ? `<tr><td colspan="${PF_COLS}" class="empty">No employees match your search or filters.</td></tr>`
+    : emptyRow(PF_COLS, EMPTY.employees()));
 
   // Footer always shows: Per page · Showing N results · pages
   $('#pf-pagination').hidden = rows.length === 0;
@@ -1177,8 +1206,8 @@ function renderV1Experience() {
     active: sel.has(o.value), dim: sel.size > 0 && !sel.has(o.value),
   }));
   const el = $('#we-depth');
-  el.classList.add('donut-block', 'donut-block--interactive');
-  el.innerHTML = donut(segments, { size: 200, thickness: 50, hideCenter: true }) + legend(segments.map(({ key, ...s }) => s), { countFirst: true }); // no key → plain rows, not buttons
+  el.classList.add('donut-block--interactive');
+  zeroDonut(el, segments, { size: 200, thickness: 50, hideCenter: true }, EMPTY.experience(), { legendSegments: segments.map(({ key, ...s }) => s), legendOpts: { countFirst: true } }); // no key → plain rows, not buttons
 }
 
 /** Toggle the Work Experience filter to just this bucket (or clear it), then show the table. */
@@ -1201,14 +1230,12 @@ function renderExperience() {
   } else if (isV1V2) {
     // V2: same donut + legend as the V3 Compliance "Credential Health" chart.
     const segments = exp.depth.map((r, i) => ({ ...r, color: YEARS_COLORS[i % YEARS_COLORS.length] }));
-    const el = $('#we-depth');
-    el.classList.add('donut-block');
-    el.innerHTML = donut(segments, { size: 208, thickness: 52, hideCenter: true }) + legend(segments); // 240px employer bars − 2×16px extra body padding
+    zeroDonut($('#we-depth'), segments, { size: 208, thickness: 52, hideCenter: true }, EMPTY.experience()); // 240px employer bars − 2×16px extra body padding
   } else {
-    $('#we-depth').innerHTML = bars(exp.depth, { variant: 'teal' });
+    $('#we-depth').innerHTML = bars(exp.depth, { variant: 'teal' }) + (exp.depth.some((r) => r.value) ? '' : emptyNote(EMPTY.experience()));
   }
-  $('#we-employers').innerHTML = bars(topN(exp.employers, TOP_BARS));
-  $('#we-expertise').innerHTML = bars(topN(exp.expertise, TOP_BARS));
+  $('#we-employers').innerHTML = bars(topN(exp.employers, TOP_BARS), { empty: EMPTY.experience() });
+  $('#we-expertise').innerHTML = bars(topN(exp.expertise, TOP_BARS), { empty: EMPTY.experience() });
   $('#view-all-employers').hidden = !hasOthers(exp.employers, TOP_BARS); // V2 only (button is data-v2-only)
 }
 
@@ -1535,9 +1562,11 @@ function initReportView() {
 
 /* ================================================================= Render */
 function render() {
-  data = getAnalytics(state.trade);
-  comp = getCompliance(state.trade);
-  compAll = state.trade === 'all' ? comp : getCompliance('all');
+  // Scenarios · Empty state: scope to a trade nobody is in, so every section has no data.
+  const none = isEmptyScenario();
+  data = getAnalytics(none ? '__empty__' : state.trade);
+  comp = getCompliance(none ? '__empty__' : state.trade);
+  compAll = none ? comp : state.trade === 'all' ? comp : getCompliance('all');
   renderComplianceKpis();
   renderHealth();
   renderExpirations();
@@ -1577,6 +1606,8 @@ function init() {
   initReportView();
   render();
   showRoute();
+  // Version switcher · Scenarios › Empty state toggles live.
+  document.addEventListener('bf:scenario', () => { state.page = 1; state.pfPage = 1; state.scorePage = 1; render(); });
 }
 
 document.addEventListener('DOMContentLoaded', init);

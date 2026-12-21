@@ -289,6 +289,19 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 
 .empty { padding: 24px; text-align: center; color: var(--color-text-muted); }
 
+/* Empty state: a section with no data for the selected trade */
+.empty-state { flex: 1; width: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 16px; text-align: center; }
+.empty-state__title, .empty-state__desc { width: 400px; max-width: 100%; } /* content is 400px wide, narrower only when the card is */
+.empty-state__title { margin: 0; font-size: var(--text-sm, 14px); font-weight: 600; color: var(--color-text-strong); }
+.empty-state__desc { margin: 0; font-size: var(--text-sm, 14px); color: var(--color-text-muted); }
+td > .empty-state { min-height: 240px; }
+/* Note under a chart drawn at zero; spans the full row of a wrapping donut block */
+.empty-note { flex: none; width: 100%; margin: 16px 0 0; text-align: center; font-size: var(--text-sm, 14px); color: var(--color-text-muted); }
+.donut-block > .empty-note { margin-top: 0; }
+.donut-block:has(> .empty-note) { flex-wrap: wrap; } /* note drops to its own line under the donut + legend */
+.card__body:has(.empty-state) { display: flex; }
+.card__body:has(.empty-state) > div { flex: 1; display: flex; }
+
 /* ==========================================================================
    Needs attention table
    ========================================================================== */
@@ -1109,6 +1122,8 @@ html:not([data-version="v3"]) .pc-breakdown > [aria-labelledby="pc-types-title"]
 .version-switcher__panel[hidden] { display: none; }
 .version-check { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border-input); font-size: var(--text-sm); color: var(--gray-700, inherit); cursor: pointer; }
 .version-check input { margin: 0; accent-color: var(--blue-600); }
+.version-switcher__title--section { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--color-border-input); }
+.version-check--plain { margin-top: 0; padding-top: 0; border-top: 0; }
 /* Work Experience by Expertise is hidden unless enabled in the version controls; the other two cards then take 6 of 12 columns each */
 html[data-we-expertise="off"] [aria-labelledby="we-expertise-title"] { display: none; }
 html[data-we-expertise="off"] .grid-3[aria-label="Work experience"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1463,6 +1478,7 @@ html:not([data-version="v3"]) #view-profile .card__header:has(.btn--tertiary:not
 
 /* V2 · Employee Profiles card is a fixed 720px tall: header and pagination stay put, rows scroll in between under a sticky header */
 .pf-card { display: flex; flex-direction: column; height: 720px; }
+.pf-card:has(.empty-row) { height: auto; } /* no employees for the trade: no 720px of blank rows */
 .pf-card > .card__header, .pf-card > .pagination { flex: none; }
 .pf-card > .table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
 #pf-table thead th { position: sticky; top: 0; z-index: 2; background: var(--gray-50); }
@@ -1616,6 +1632,7 @@ html .grid-3.grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { 
 .grid-3.grid--aligned #we-depth.donut-block { flex-wrap: nowrap; justify-content: center; align-items: center; gap: 40px; padding: 0; width: 100%; }
 .grid-3.grid--aligned #we-depth .donut { width: 160px !important; height: 160px !important; }
 .grid-3.grid--aligned #we-depth .legend { flex: 0 1 280px; max-width: 280px; min-width: 0; gap: 10px; }
+.grid--aligned #we-depth.donut-block:has(> .empty-note) { flex-wrap: wrap; row-gap: 24px; } /* zero chart: note on its own line below */
 #we-depth .legend__pct { display: none; } /* Work Experience by Years: counts only */
 #we-depth .legend__row { grid-template-columns: 12px 1fr auto; } /* no empty column after the count */
 

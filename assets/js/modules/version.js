@@ -56,6 +56,12 @@ let EXPERTISE_ON = false;
 try { EXPERTISE_ON = localStorage.getItem(EXPERTISE_KEY) === '1'; } catch { /* storage unavailable */ }
 document.documentElement.dataset.weExpertise = EXPERTISE_ON ? 'on' : 'off';
 
+/* Scenarios · Empty state: the dashboard renders as if no employees have shared any data. */
+const EMPTY_KEY = 'bf-scenario-empty'; // off by default
+let EMPTY_ON = false;
+try { EMPTY_ON = localStorage.getItem(EMPTY_KEY) === '1'; } catch { /* storage unavailable */ }
+export const isEmptyScenario = () => EMPTY_ON;
+
 export function renderVersionSwitcher() {
   if (document.getElementById('version-switcher')) return;
   const current = VERSIONS.find((v) => v.id === VERSION);
@@ -73,6 +79,11 @@ export function renderVersionSwitcher() {
       <label class="version-check">
         <input type="checkbox" id="we-expertise-toggle" ${EXPERTISE_ON ? 'checked' : ''} />
         <span>Show Work Experience by Expertise</span>
+      </label>
+      <p class="version-switcher__title version-switcher__title--section">Scenarios</p>
+      <label class="version-check version-check--plain">
+        <input type="checkbox" id="empty-scenario-toggle" ${EMPTY_ON ? 'checked' : ''} />
+        <span>Empty state</span>
       </label>
     </div>
     <button type="button" class="version-switcher__toggle" aria-expanded="false" aria-controls="version-panel">
@@ -97,6 +108,11 @@ export function renderVersionSwitcher() {
   panel.querySelector('#we-expertise-toggle').addEventListener('change', (e) => {
     document.documentElement.dataset.weExpertise = e.target.checked ? 'on' : 'off';
     try { localStorage.setItem(EXPERTISE_KEY, e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
+  });
+  panel.querySelector('#empty-scenario-toggle').addEventListener('change', (e) => {
+    EMPTY_ON = e.target.checked;
+    try { localStorage.setItem(EMPTY_KEY, EMPTY_ON ? '1' : '0'); } catch { /* storage unavailable */ }
+    document.dispatchEvent(new CustomEvent('bf:scenario'));
   });
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { setOpen(false); toggle.focus(); }

@@ -255,7 +255,7 @@ export function donut(segments, { centerValue, centerLabel, size = 200, thicknes
  * countFirst: the count is the main value with the share after it in parentheses, e.g. "45 (23%)".
  * Segments with a `key` render as buttons (data-seg) so the legend can filter like the donut.
  */
-export function legend(segments, { countFirst = false } = {}) {
+export function legend(segments, { countFirst = false, hidePct = false } = {}) {
   const total = segments.reduce((s, x) => s + x.value, 0) || 1;
   const pct = (s) => Math.round((s.value / total) * 100);
   if (countFirst) {
@@ -267,7 +267,7 @@ export function legend(segments, { countFirst = false } = {}) {
       <span class="legend__swatch" style="background:${s.color}" aria-hidden="true"></span>
       <span class="legend__label">${esc(s.label)}</span>
       <span class="legend__count num">${fmt(s.value)}</span>
-      <span class="legend__pct num">${pct(s)}%</span>
+      ${hidePct ? '' : `<span class="legend__pct num">${pct(s)}%</span>`}
     </${tag}>`;
     }).join('')}</div>`;
   }
@@ -275,14 +275,28 @@ export function legend(segments, { countFirst = false } = {}) {
     <div class="legend__row">
       <span class="legend__swatch" style="background:${s.color}" aria-hidden="true"></span>
       <span class="legend__label">${esc(s.label)}</span>
-      <span class="legend__pct num">${Math.round((s.value / total) * 100)}%</span>
+      ${hidePct ? '' : `<span class="legend__pct num">${Math.round((s.value / total) * 100)}%</span>`}
       <span class="legend__count num">${fmt(s.value)}</span>
     </div>`).join('')}</div>`;
 }
 
+/**
+ * Empty state for a chart, table or card body: a title and a short explanation.
+ * Used when the selected trade has no data for that section.
+ */
+export function emptyState({ title = 'No data yet', desc = 'Nothing to show for this trade yet.' } = {}) {
+  return `<div class="empty-state" role="status">
+    <p class="empty-state__title">${esc(title)}</p>
+    ${desc ? `<p class="empty-state__desc">${esc(desc)}</p>` : ''}
+  </div>`;
+}
+
+/** One-line note under a chart that is drawn at zero (fixed categories, no data yet). */
+export const emptyNote = ({ desc = 'Nothing to show yet.' } = {}) => `<p class="empty-note" role="status">${esc(desc)}</p>`;
+
 /** Horizontal bar list. rows: [{label, value}] */
-export function bars(rows, { variant = '', max, suffix = '', decimals = 0 } = {}) {
-  if (!rows.length) return '<p class="empty">No data for this trade yet.</p>';
+export function bars(rows, { variant = '', max, suffix = '', decimals = 0, empty } = {}) {
+  if (!rows.length) return emptyState(empty);
   const top = max ?? Math.max(...rows.map((r) => r.value), 1);
   return `<ul class="bars" role="list">${rows.map((r) => `
     <li class="bar" role="meter" aria-label="${esc(r.label)}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${r.value}" aria-valuetext="${fmt(r.value, decimals)}${suffix}">
