@@ -295,10 +295,6 @@ html { scroll-padding-top: calc(var(--sticky-header-h, 160px) + 16px); }
 .empty-state__title { margin: 0; font-size: var(--text-sm, 14px); font-weight: 600; color: var(--color-text-strong); }
 .empty-state__desc { margin: 0; font-size: var(--text-sm, 14px); color: var(--color-text-muted); }
 td > .empty-state { min-height: 240px; }
-/* Note under a chart drawn at zero; spans the full row of a wrapping donut block */
-.empty-note { flex: none; width: 100%; margin: 16px 0 0; text-align: center; font-size: var(--text-sm, 14px); color: var(--color-text-muted); }
-.donut-block > .empty-note { margin-top: 0; }
-.donut-block:has(> .empty-note) { flex-wrap: wrap; } /* note drops to its own line under the donut + legend */
 .card__body:has(.empty-state) { display: flex; }
 .card__body:has(.empty-state) > div { flex: 1; display: flex; }
 
@@ -1632,7 +1628,6 @@ html .grid-3.grid--aligned > .card > .card__body:has(> #we-depth.donut-block) { 
 .grid-3.grid--aligned #we-depth.donut-block { flex-wrap: nowrap; justify-content: center; align-items: center; gap: 40px; padding: 0; width: 100%; }
 .grid-3.grid--aligned #we-depth .donut { width: 160px !important; height: 160px !important; }
 .grid-3.grid--aligned #we-depth .legend { flex: 0 1 280px; max-width: 280px; min-width: 0; gap: 10px; }
-.grid--aligned #we-depth.donut-block:has(> .empty-note) { flex-wrap: wrap; row-gap: 24px; } /* zero chart: note on its own line below */
 #we-depth .legend__pct { display: none; } /* Work Experience by Years: counts only */
 #we-depth .legend__row { grid-template-columns: 12px 1fr auto; } /* no empty column after the count */
 

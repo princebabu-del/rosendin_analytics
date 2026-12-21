@@ -291,9 +291,6 @@ export function emptyState({ title = 'No data yet', desc = 'Nothing to show for 
   </div>`;
 }
 
-/** One-line note under a chart that is drawn at zero (fixed categories, no data yet). */
-export const emptyNote = ({ desc = 'Nothing to show yet.' } = {}) => `<p class="empty-note" role="status">${esc(desc)}</p>`;
-
 /** Horizontal bar list. rows: [{label, value}] */
 export function bars(rows, { variant = '', max, suffix = '', decimals = 0, empty } = {}) {
   if (!rows.length) return emptyState(empty);

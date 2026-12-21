@@ -4,7 +4,7 @@ import {
 } from './modules/data.js';
 import { isV1, isV1V2, isEmptyScenario } from './modules/version.js';
 import {
-  esc, personCell, fmt, icon, renderChrome, toast, donut, legend, bars, progress, columnChart, downloadExcel, paginationHtml, emptyState, emptyNote,
+  esc, personCell, fmt, icon, renderChrome, toast, donut, legend, bars, progress, columnChart, downloadExcel, paginationHtml, emptyState,
 } from './modules/ui.js';
 import { buildReport } from './modules/reports.js';
 import { store } from './modules/reportStore.js';
@@ -129,13 +129,12 @@ function renderComplianceKpis() {
 
 function renderHealth() {
   // Figma: 232px ring, no center label, legend 280px wide.
-  zeroDonut($('#health-chart'), compAll.health, { size: 232, thickness: 58, hideCenter: true }, EMPTY.assigned());
+  zeroDonut($('#health-chart'), compAll.health, { size: 232, thickness: 58, hideCenter: true });
 }
 
 function renderExpirations() {
-  // Fixed 30/60/90-day windows: drawn at zero with a note when nothing expires.
-  $('#exp-chart').innerHTML = columnChart(compAll.windows, SERIES, { yLabel: 'Credentials', xLabel: 'Days' })
-    + (compAll.windows.some((w) => w.assigned) ? '' : emptyNote(EMPTY.expirations()));
+  // Fixed 30/60/90-day windows: drawn at zero when nothing expires.
+  $('#exp-chart').innerHTML = columnChart(compAll.windows, SERIES, { yLabel: 'Credentials', xLabel: 'Days' });
 }
 
 /* ================================================================ Helpers */
@@ -210,19 +209,17 @@ const EMPTY = {
   credentials: () => ({ title: 'No personal credentials yet', desc: `${whose()} have added personal credentials yet.` }),
   experience: () => ({ title: 'No work experience yet', desc: `${whose()} have added work experience yet.` }),
   employees: () => ({ title: 'No employees yet', desc: `${whose()} are sharing their BuilderFax profile yet.` }),
-  assigned: () => ({ title: 'No assigned credentials yet', desc: 'Credentials appear here once they are assigned to employees.' }),
-  expirations: () => ({ title: 'No upcoming expirations', desc: 'No assigned credentials expire in the next 90 days.' }),
 };
 /** Empty state inside a table body, spanning every column. */
 const emptyRow = (cols, empty) => `<tr class="empty-row"><td colspan="${cols}">${emptyState(empty)}</td></tr>`;
 /*
- * A donut card's body. Its categories are fixed, so with no data it still draws: a grey ring,
- * the legend with plain 0s (no 0% of nothing), and a one-line note saying why.
+ * A donut card's body. Its categories are fixed, so with no data it still draws:
+ * a grey ring and the legend with plain 0s (no 0% of nothing).
  */
-function zeroDonut(el, segments, opts, empty, { legendSegments = segments, legendOpts = {} } = {}) {
+function zeroDonut(el, segments, opts, { legendSegments = segments, legendOpts = {} } = {}) {
   const has = segments.some((s) => s.value);
   el.classList.add('donut-block');
-  el.innerHTML = donut(segments, opts) + legend(legendSegments, { ...legendOpts, hidePct: !has }) + (has ? '' : emptyNote(empty));
+  el.innerHTML = donut(segments, opts) + legend(legendSegments, { ...legendOpts, hidePct: !has });
 }
 
 /* Metric cards; a card with `status` is a button that filters All Personal Credentials by that status. */
@@ -293,7 +290,7 @@ function renderCredentialSummary() {
     { label: 'Other issuers', value: creds.other, color: OTHER_COLOR },
   ];
   // Same donut spec as Credential Health (232px, 58px ring, no center label), legend stacked below.
-  zeroDonut($('#pc-donut'), segments, { size: 232, thickness: 58, hideCenter: true }, EMPTY.credentials());
+  zeroDonut($('#pc-donut'), segments, { size: 232, thickness: 58, hideCenter: true });
   // Top 10 actual rows (no "Others" bucket); V2 shows View All when there are more.
   $('#pc-issuers').innerHTML = bars(topN(creds.byIssuer, TOP_BARS), { empty: EMPTY.issuers() });
   $('#view-all-issuers').hidden = !hasOthers(creds.byIssuer, TOP_BARS); // V2 only (button is data-v2-only)
@@ -1207,7 +1204,7 @@ function renderV1Experience() {
   }));
   const el = $('#we-depth');
   el.classList.add('donut-block--interactive');
-  zeroDonut(el, segments, { size: 200, thickness: 50, hideCenter: true }, EMPTY.experience(), { legendSegments: segments.map(({ key, ...s }) => s), legendOpts: { countFirst: true } }); // no key → plain rows, not buttons
+  zeroDonut(el, segments, { size: 200, thickness: 50, hideCenter: true }, { legendSegments: segments.map(({ key, ...s }) => s), legendOpts: { countFirst: true } }); // no key → plain rows, not buttons
 }
 
 /** Toggle the Work Experience filter to just this bucket (or clear it), then show the table. */
@@ -1230,9 +1227,9 @@ function renderExperience() {
   } else if (isV1V2) {
     // V2: same donut + legend as the V3 Compliance "Credential Health" chart.
     const segments = exp.depth.map((r, i) => ({ ...r, color: YEARS_COLORS[i % YEARS_COLORS.length] }));
-    zeroDonut($('#we-depth'), segments, { size: 208, thickness: 52, hideCenter: true }, EMPTY.experience()); // 240px employer bars − 2×16px extra body padding
+    zeroDonut($('#we-depth'), segments, { size: 208, thickness: 52, hideCenter: true }); // 240px employer bars − 2×16px extra body padding
   } else {
-    $('#we-depth').innerHTML = bars(exp.depth, { variant: 'teal' }) + (exp.depth.some((r) => r.value) ? '' : emptyNote(EMPTY.experience()));
+    $('#we-depth').innerHTML = bars(exp.depth, { variant: 'teal' });
   }
   $('#we-employers').innerHTML = bars(topN(exp.employers, TOP_BARS), { empty: EMPTY.experience() });
   $('#we-expertise').innerHTML = bars(topN(exp.expertise, TOP_BARS), { empty: EMPTY.experience() });
